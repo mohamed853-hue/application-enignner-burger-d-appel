@@ -42,7 +42,7 @@ jobs:
       - name: Locate APK
         shell: bash
         run: |
-          mapfile -t apks < <(find android/bin/Debug/net10.0-android36.0 -type f -name '*.apk' | sort)
+          mapfile -t apks < <(find android/bin/Debug/net10.0-android36.0/publish -type f -name '*-Signed.apk' | sort)
           if (( ${#apks[@]} != 1 )); then
             printf 'Expected exactly one APK, found %s\n' "${#apks[@]}"
             printf '%s\n' "${apks[@]}"

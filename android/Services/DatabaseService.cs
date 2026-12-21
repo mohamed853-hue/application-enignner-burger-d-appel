@@ -175,20 +175,20 @@ public class DatabaseService
         sb.AppendLine("Type,Telephone,Nom,Appels,SmsEnvoyes,DernierAppel,DernierSms,Exclu");
         foreach (var c in customers)
         {
-            sb.AppendLine($"CLIENT,"{c.PhoneNumber}","{c.CustomerName}",{c.CallCount},{c.SmsSentCount},{c.LastCallAt:O},{c.LastSmsAt:O},{(c.ExcludeFromSms ? "OUI" : "NON")}");
+            sb.AppendLine($"CLIENT,\"{c.PhoneNumber}\",\"{c.CustomerName}\",{c.CallCount},{c.SmsSentCount},{c.LastCallAt:O},{c.LastSmsAt:O},{(c.ExcludeFromSms ? "OUI" : "NON")}");
         }
         sb.AppendLine();
         sb.AppendLine("Type,Telephone,Direction,SIM,Date");
         foreach (var ev in calls)
         {
-            sb.AppendLine($"APPEL,"{ev.PhoneNumber}",{ev.Direction},{ev.SimSlotLabel},{ev.OccurredAt:O}");
+            sb.AppendLine($"APPEL,\"{ev.PhoneNumber}\",{ev.Direction},{ev.SimSlotLabel},{ev.OccurredAt:O}");
         }
         sb.AppendLine();
         sb.AppendLine("Type,Telephone,Nom,SIM,Operateur,Statut,Date,Message");
         foreach (var l in logs)
         {
             var msg = l.MessageText.Replace("\"", "'").Replace("\n", " | ");
-            sb.AppendLine($"SMS,"{l.PhoneNumber}","{l.CustomerName}",{l.SimSlotLabel},{l.SimCarrier},{l.Status},{l.SentAt:O},"{msg}"");
+            sb.AppendLine($"SMS,\"{l.PhoneNumber}\",\"{l.CustomerName}\",{l.SimSlotLabel},{l.SimCarrier},{l.Status},{l.SentAt:O},\"{msg}\"");
         }
 
         var path = Path.Combine(FileSystem.CacheDirectory, $"EngineerBurger_Backup_{DateTime.Now:yyyyMMdd_HHmm}.csv");

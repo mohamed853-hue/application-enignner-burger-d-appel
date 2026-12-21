@@ -106,6 +106,14 @@ test('AutoSmsEnabled defaults strictly to false in models, database, and UI', ()
   assert.ok(settingsXaml.includes('x:Name="AutoSmsSwitch" IsToggled="False"'));
 });
 
+test('CSV export escapes quoted C# fields in each row type', () => {
+  const db = byPath.get('Services/DatabaseService.cs') ?? '';
+
+  assert.ok(db.includes(String.raw`sb.AppendLine($"CLIENT,\"{c.PhoneNumber}\",\"{c.CustomerName}\",`));
+  assert.ok(db.includes(String.raw`sb.AppendLine($"APPEL,\"{ev.PhoneNumber}\",`));
+  assert.ok(db.includes(String.raw`sb.AppendLine($"SMS,\"{l.PhoneNumber}\",\"{l.CustomerName}\",`));
+});
+
 test('all MauiProgram registrations correspond to existing files and classes', () => {
   const mauiProgram = byPath.get('MauiProgram.cs') ?? '';
   const combinedSource = allMauiProjectFiles.map((f) => f.content).join('\n');

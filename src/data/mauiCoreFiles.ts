@@ -45,6 +45,7 @@ export const mauiCoreFiles: MauiFileEntry[] = [
     <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
+    <PackageReference Include="Xamarin.AndroidX.Core.Core.Ktx" Version="1.19.1" />
     <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" />
   </ItemGroup>
 

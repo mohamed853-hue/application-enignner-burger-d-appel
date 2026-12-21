@@ -2663,6 +2663,7 @@ public partial class SettingsPage : ContentPage
 - \`Microsoft.Maui.Controls\` \`10.0.130\`
 - \`sqlite-net-pcl\` \`1.9.172\`
 - \`SQLitePCLRaw.bundle_green\` \`2.1.10\`
+- \`Xamarin.AndroidX.Core.Core.Ktx\` \`1.19.1\`
 - \`Xamarin.AndroidX.Work.Runtime\` \`2.12.0\`
 
 ## 5. Gardes de niveau d'API Android

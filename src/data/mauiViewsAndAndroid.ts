@@ -28,6 +28,17 @@ export const mauiViewsAndAndroidFiles: MauiFileEntry[] = [
                 android:name="android.appwidget.provider"
                 android:resource="@xml/engineer_burger_clock_info" />
         </receiver>
+
+        <!-- FileProvider requis pour partager les rapports PDF et CSV sur Android 7+ -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="\${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
     <!-- Permissions runtime & Téléphone par défaut (écran d'appel plein écran) -->
@@ -42,6 +53,7 @@ export const mauiViewsAndAndroidFiles: MauiFileEntry[] = [
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 </manifest>
@@ -80,6 +92,91 @@ public class MainActivity : MauiAppCompatActivity
         Resumed?.Invoke(this, EventArgs.Empty);
     }
 }
+`,
+  },
+  {
+    path: 'Platforms/Android/MainApplication.cs',
+    language: 'csharp',
+    category: 'Android',
+    description: 'Point d’entrée Android obligatoire pour initialiser l’application .NET MAUI.',
+    content: `using Android.App;
+using Android.Runtime;
+
+namespace EngineerBurgerSms;
+
+[Application]
+public class MainApplication : MauiApplication
+{
+    public MainApplication(IntPtr handle, JniHandleOwnership ownership)
+        : base(handle, ownership)
+    {
+    }
+
+    protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+}
+`,
+  },
+  {
+    path: 'Platforms/Android/Resources/xml/file_paths.xml',
+    language: 'xml',
+    category: 'Ressources',
+    description: 'Chemins sécurisés FileProvider pour partager les exports PDF et CSV sans crash Android 7+.',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="shared_reports" path="." />
+    <files-path name="internal_reports" path="." />
+</paths>
+`,
+  },
+  {
+    path: 'Platforms/Android/Resources/drawable/ic_tab_calls.xml',
+    language: 'xml',
+    category: 'Ressources',
+    description: 'Icône vectorielle native pour l’onglet Appels (zéro fichier PNG manquant).',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#1E1B18"
+        android:pathData="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z" />
+</vector>
+`,
+  },
+  {
+    path: 'Platforms/Android/Resources/drawable/ic_tab_stats.xml',
+    language: 'xml',
+    category: 'Ressources',
+    description: 'Icône vectorielle native pour l’onglet Statistiques.',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#1E1B18"
+        android:pathData="M5,9.2h3V19H5V9.2zM10.6,5h2.8v14h-2.8V5zM16.2,13H19v6h-2.8v-6z" />
+</vector>
+`,
+  },
+  {
+    path: 'Platforms/Android/Resources/drawable/ic_tab_settings.xml',
+    language: 'xml',
+    category: 'Ressources',
+    description: 'Icône vectorielle native pour l’onglet Paramètres.',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#1E1B18"
+        android:pathData="M19.14,12.94c0.04,-0.31 0.06,-0.63 0.06,-0.94 0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94l-0.36,-2.54c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41l-0.36,2.54c-0.59,0.24 -1.13,0.57 -1.62,0.94l-2.39,-0.96c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87c-0.12,0.21 -0.08,0.47 0.12,0.61l2.03,1.58c-0.05,0.3 -0.09,0.63 -0.09,0.94s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61l-2.01,-1.58zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6 3.6,1.62 3.6,3.6 -1.62,3.6 -3.6,3.6z" />
+</vector>
 `,
   },
   {
@@ -1097,6 +1194,9 @@ namespace EngineerBurgerSms.Platforms.Android;
 [IntentFilter(new[] { TelephonyManager.ActionPhoneStateChanged })]
 public class CallReceiver : BroadcastReceiver
 {
+    private static string _lastLoggedNumber = string.Empty;
+    private static DateTime _lastLoggedAt = DateTime.MinValue;
+
     public override void OnReceive(Context? context, Intent? intent)
     {
         if (context is null || intent?.Action != TelephonyManager.ActionPhoneStateChanged) return;
@@ -1114,10 +1214,19 @@ public class CallReceiver : BroadcastReceiver
             if (cursor is not null && cursor.MoveToFirst())
             {
                 var number = cursor.GetString(0);
+                if (string.IsNullOrWhiteSpace(number)) return;
+
+                // Anti-doublon avec InCallServiceImpl (fenêtre de 15 secondes)
+                if (_lastLoggedNumber == number && (DateTime.Now - _lastLoggedAt).TotalSeconds < 15)
+                    return;
+
+                _lastLoggedNumber = number;
+                _lastLoggedAt = DateTime.Now;
+
                 var type = (CallType)cursor.GetInt(1);
                 var dir = type == CallType.Outgoing ? "outgoing" : type == CallType.Missed ? "missed" : "incoming";
                 var db = IPlatformApplication.Current?.Services.GetService<DatabaseService>();
-                if (db is not null && !string.IsNullOrWhiteSpace(number))
+                if (db is not null)
                     _ = db.LogCallAsync(number, dir, "SIM 1", DateTime.Now);
             }
         }
@@ -1130,13 +1239,14 @@ public class CallReceiver : BroadcastReceiver
     path: 'Platforms/Android/PdfReportService.cs',
     language: 'csharp',
     category: 'Android',
-    description: 'Générateur de rapport PDF Engineer Burger natif (Android PdfDocument).',
+    description: 'Générateur de rapport PDF Engineer Burger natif avec logo mascotte (Android PdfDocument + partage FileProvider).',
     content: `using Android.Graphics;
 using Android.Graphics.Pdf;
 using EngineerBurgerSms.Models;
 using EngineerBurgerSms.Services;
 using Paint = Android.Graphics.Paint;
 using Color = Android.Graphics.Color;
+using RectF = Android.Graphics.RectF;
 
 namespace EngineerBurgerSms.Platforms.Android;
 
@@ -1152,26 +1262,66 @@ public class PdfReportService : IPdfExportService
         var page = doc.StartPage(new PdfDocument.PageInfo.Builder(595, 842, 1).Create());
         var canvas = page.Canvas!;
 
+        // Fond crème mat et bandeau doré Engineer Burger
         canvas.DrawRect(0, 0, 595, 842, new Paint { Color = Color.ParseColor("#F9F6F0") });
-        canvas.DrawRect(0, 0, 595, 86, new Paint { Color = Color.ParseColor("#FFB800") });
+        canvas.DrawRect(0, 0, 595, 96, new Paint { Color = Color.ParseColor("#FFB800") });
 
-        var headerPaint = new Paint { Color = Color.ParseColor("#1E1B18"), TextSize = 20, FakeBoldText = true };
-        var bodyPaint = new Paint { Color = Color.ParseColor("#1E1B18"), TextSize = 11 };
+        // Mascotte officielle Engineer Burger dans l'en-tête PDF (si disponible)
+        try
+        {
+            var logoBitmap = BitmapFactory.DecodeResource(Platform.AppContext.Resources, Resource.Drawable.logo_engineer_burger);
+            if (logoBitmap is not null)
+            {
+                canvas.DrawBitmap(logoBitmap, null, new RectF(24, 16, 88, 80), null);
+                logoBitmap.Recycle();
+            }
+        }
+        catch { }
 
-        canvas.DrawText("Engineer Burger  |  المهندس برغر", 32, 42, headerPaint);
-        canvas.DrawText($"Rapport généré le {DateTime.Now:dd/MM/yyyy HH:mm}  ·  SIM : {activeSim?.DisplayLabel ?? "Aucune"}", 32, 66, bodyPaint);
+        var titlePaint = new Paint { Color = Color.ParseColor("#1E1B18"), TextSize = 20, FakeBoldText = true, AntiAlias = true };
+        var sectionPaint = new Paint { Color = Color.ParseColor("#8C5E00"), TextSize = 14, FakeBoldText = true, AntiAlias = true };
+        var bodyPaint = new Paint { Color = Color.ParseColor("#1E1B18"), TextSize = 11, AntiAlias = true };
 
-        int y = 120;
-        canvas.DrawText($"Total appels : {callEvents.Count}   |   Total SMS envoyés : {smsLogs.Count(l => l.Status == "Sent")}", 32, y, headerPaint);
+        canvas.DrawText("Engineer Burger  |  المهندس برغر", 104, 44, titlePaint);
+        canvas.DrawText($"Rapport généré le {DateTime.Now:dd/MM/yyyy HH:mm}  ·  SIM : {activeSim?.DisplayLabel ?? "Aucune"}", 104, 68, bodyPaint);
+
+        int y = 132;
+        canvas.DrawText($"Total appels : {callEvents.Count}   |   SMS envoyés : {smsLogs.Count(l => l.Status == "Sent")}   |   Clients : {customers.Count}", 32, y, titlePaint);
         y += 34;
 
-        canvas.DrawText("Top Clients :", 32, y, headerPaint);
+        canvas.DrawText("Top Clients :", 32, y, sectionPaint);
         y += 22;
-        foreach (var c in customers.Where(x => !x.ExcludeFromSms).OrderByDescending(x => x.CallCount).Take(12))
+        var ranked = customers.Where(x => !x.ExcludeFromSms).OrderByDescending(x => x.CallCount).Take(14).ToList();
+        if (ranked.Count == 0)
         {
-            var name = string.IsNullOrWhiteSpace(c.CustomerName) ? "Sans nom" : c.CustomerName;
-            canvas.DrawText($"{c.PhoneNumber}  -  {name}  ({c.CallCount} appels / {c.SmsSentCount} SMS)", 32, y, bodyPaint);
-            y += 18;
+            canvas.DrawText("Aucun appel enregistré pour le moment.", 32, y, bodyPaint);
+            y += 20;
+        }
+        else
+        {
+            foreach (var c in ranked)
+            {
+                var name = string.IsNullOrWhiteSpace(c.CustomerName) ? "Sans nom" : c.CustomerName;
+                canvas.DrawText($"{c.PhoneNumber}  -  {name}  ({c.CallCount} appels / {c.SmsSentCount} SMS)", 32, y, bodyPaint);
+                y += 18;
+            }
+        }
+
+        y += 18;
+        canvas.DrawText("Heures de pointe :", 32, y, sectionPaint);
+        y += 20;
+        var peaks = callEvents.GroupBy(e => e.HourOfDay).OrderByDescending(g => g.Count()).Take(6).ToList();
+        if (peaks.Count == 0)
+        {
+            canvas.DrawText("Aucune donnée horaire disponible.", 32, y, bodyPaint);
+        }
+        else
+        {
+            foreach (var p in peaks)
+            {
+                canvas.DrawText($"{p.Key:00}h00  :  {p.Count()} appel(s)", 32, y, bodyPaint);
+                y += 16;
+            }
         }
 
         doc.FinishPage(page);
@@ -1215,7 +1365,7 @@ public class PdfReportService : IPdfExportService
     path: 'Views/OnboardingPage.xaml.cs',
     language: 'csharp',
     category: 'Vues XAML',
-    description: 'Déclenche séquentiellement : permissions runtime → Default Dialer → épinglage widget Horloge.',
+    description: 'Déclenche séquentiellement : permissions runtime (avec redirection Paramètres si refus permanent) → Default Dialer → épinglage widget Horloge.',
     content: `using EngineerBurgerSms.Services;
 
 namespace EngineerBurgerSms.Views;
@@ -1224,36 +1374,65 @@ public partial class OnboardingPage : ContentPage
 {
     private readonly IDialerService _dialer;
     private readonly IWidgetPinService _widgetPin;
+    private readonly IPermissionSettingsService _permissionSettings;
     private readonly LocalizationService _localization;
 
-    public OnboardingPage(IDialerService dialer, IWidgetPinService widgetPin, LocalizationService localization)
+    public OnboardingPage(
+        IDialerService dialer,
+        IWidgetPinService widgetPin,
+        IPermissionSettingsService permissionSettings,
+        LocalizationService localization)
     {
         InitializeComponent();
         _dialer = dialer;
         _widgetPin = widgetPin;
+        _permissionSettings = permissionSettings;
         _localization = localization;
     }
 
     private async void OnEnterAppClicked(object sender, EventArgs e)
     {
 #if ANDROID
-        // 1. Permissions runtime (READ_CALL_LOG, READ_PHONE_STATE, SEND_SMS, CALL_PHONE)
+        // 1. Permissions runtime réelles (avec gardes de niveau d'API Android)
         var activity = Platform.CurrentActivity;
         if (activity is not null)
         {
-            AndroidX.Core.App.ActivityCompat.RequestPermissions(activity, new[]
+            var perms = new List<string>
             {
                 Android.Manifest.Permission.ReadCallLog,
                 Android.Manifest.Permission.ReadPhoneState,
                 Android.Manifest.Permission.SendSms,
                 Android.Manifest.Permission.CallPhone
-            }, 1001);
+            };
+            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.O)
+                perms.Add(Android.Manifest.Permission.AnswerPhoneCalls);
+            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Tiramisu)
+                perms.Add(Android.Manifest.Permission.PostNotifications);
+
+            AndroidX.Core.App.ActivityCompat.RequestPermissions(activity, perms.ToArray(), 1001);
         }
-        await Task.Delay(700);
+        await Task.Delay(750);
+
+        // Si des autorisations restent refusées, propose l'ouverture directe des Paramètres système
+        var statuses = _permissionSettings.GetAllPermissionStatuses();
+        var missingRuntime = statuses.Any(s => s.Key != "defaultDialer" && !s.IsGranted);
+        if (missingRuntime)
+        {
+            var openSettings = await DisplayAlert(
+                "Engineer Burger",
+                "Certaines autorisations sont encore désactivées. Ouvrir les paramètres Android pour les activer ?",
+                "Paramètres",
+                "Plus tard");
+            if (openSettings)
+                _permissionSettings.OpenAppPermissionSettings();
+        }
 
         // 2. Fenêtre système Téléphone par défaut (avec l'icône Burger-Phone)
-        _dialer.RequestDefaultDialerRole();
-        await Task.Delay(600);
+        if (!_dialer.IsDefaultDialer())
+        {
+            _dialer.RequestDefaultDialerRole();
+            await Task.Delay(600);
+        }
 
         // 3. Proposition optionnelle d'épinglage du widget Horloge Engineer Burger
         if (_widgetPin.IsPinSupported())
@@ -1276,29 +1455,60 @@ public partial class OnboardingPage : ContentPage
     path: 'Views/DialpadPage.xaml',
     language: 'xml',
     category: 'Vues XAML',
-    description: 'Clavier téléphonique natif ouvert depuis le bouton flottant (FAB).',
+    description: 'Clavier téléphonique natif (sélection SIM, chiffres LTR, suppression et bouton Burger-Phone).',
     content: `<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="EngineerBurgerSms.Views.DialpadPage"
-             Title="Clavier">
-    <VerticalStackLayout Padding="20" Spacing="16" VerticalOptions="End">
-        <Label x:Name="NumberLabel" Text="" FontSize="28" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-            <Button Grid.Row="0" Grid.Column="0" Text="1" Clicked="OnDigitClicked" />
-            <Button Grid.Row="0" Grid.Column="1" Text="2" Clicked="OnDigitClicked" />
-            <Button Grid.Row="0" Grid.Column="2" Text="3" Clicked="OnDigitClicked" />
-            <Button Grid.Row="1" Grid.Column="0" Text="4" Clicked="OnDigitClicked" />
-            <Button Grid.Row="1" Grid.Column="1" Text="5" Clicked="OnDigitClicked" />
-            <Button Grid.Row="1" Grid.Column="2" Text="6" Clicked="OnDigitClicked" />
-            <Button Grid.Row="2" Grid.Column="0" Text="7" Clicked="OnDigitClicked" />
-            <Button Grid.Row="2" Grid.Column="1" Text="8" Clicked="OnDigitClicked" />
-            <Button Grid.Row="2" Grid.Column="2" Text="9" Clicked="OnDigitClicked" />
-            <Button Grid.Row="3" Grid.Column="0" Text="*" Clicked="OnDigitClicked" />
-            <Button Grid.Row="3" Grid.Column="1" Text="0" Clicked="OnDigitClicked" />
-            <Button Grid.Row="3" Grid.Column="2" Text="#" Clicked="OnDigitClicked" />
+             BackgroundColor="#F9F6F0"
+             Title="Clavier | لوحة الاتصال">
+    <VerticalStackLayout Padding="20" Spacing="14" VerticalOptions="End">
+        <Border Stroke="#E6DEC9" StrokeThickness="1" StrokeShape="RoundRectangle 14" BackgroundColor="#FFFFFF" Padding="12,8">
+            <Picker x:Name="SimPicker" Title="Carte SIM d'appel" TextColor="#1E1B18" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="4,8">
+            <Label x:Name="NumberLabel"
+                   Text=""
+                   FlowDirection="LeftToRight"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="#1E1B18"
+                   HorizontalTextAlignment="Center"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="1"
+                    Text="⌫"
+                    BackgroundColor="#F5EFE6"
+                    TextColor="#1E1B18"
+                    CornerRadius="12"
+                    WidthRequest="48"
+                    HeightRequest="44"
+                    Clicked="OnBackspaceClicked" />
         </Grid>
-        <Button Text="Appeler" BackgroundColor="#16A34A" TextColor="White" HeightRequest="52" CornerRadius="26" Clicked="OnCallClicked" />
+
+        <Grid FlowDirection="LeftToRight" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Button Grid.Row="0" Grid.Column="0" Text="1" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="0" Grid.Column="1" Text="2" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="0" Grid.Column="2" Text="3" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="0" Text="4" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="1" Text="5" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="2" Text="6" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="0" Text="7" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="1" Text="8" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="2" Text="9" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="0" Text="*" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="1" Text="0" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="2" Text="#" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+        </Grid>
+
+        <Button Text="Appeler | اتصال"
+                BackgroundColor="#16A34A"
+                TextColor="White"
+                FontAttributes="Bold"
+                FontSize="16"
+                HeightRequest="54"
+                CornerRadius="27"
+                Clicked="OnCallClicked" />
     </VerticalStackLayout>
 </ContentPage>
 `,
@@ -1307,22 +1517,35 @@ public partial class OnboardingPage : ContentPage
     path: 'Views/DialpadPage.xaml.cs',
     language: 'csharp',
     category: 'Vues XAML',
-    description: 'Code-behind du clavier téléphonique enregistrant l’appel sortant dans SQLite.',
-    content: `using EngineerBurgerSms.Services;
+    description: 'Code-behind du clavier téléphonique enregistrant l’appel sortant et la carte SIM choisie dans SQLite.',
+    content: `using EngineerBurgerSms.Models;
+using EngineerBurgerSms.Services;
 
 namespace EngineerBurgerSms.Views;
 
 public partial class DialpadPage : ContentPage
 {
     private readonly IDialerService _dialer;
+    private readonly ISimService _simService;
     private readonly DatabaseService _db;
+    private List<SimCardInfo> _sims = new();
     private string _digits = string.Empty;
 
-    public DialpadPage(IDialerService dialer, DatabaseService db)
+    public DialpadPage(IDialerService dialer, ISimService simService, DatabaseService db)
     {
         InitializeComponent();
         _dialer = dialer;
+        _simService = simService;
         _db = db;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        _sims = _simService.GetActiveSimCards().ToList();
+        SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
+        if (_sims.Count > 0 && SimPicker.SelectedIndex < 0)
+            SimPicker.SelectedIndex = 0;
     }
 
     private void OnDigitClicked(object sender, EventArgs e)
@@ -1334,11 +1557,26 @@ public partial class DialpadPage : ContentPage
         }
     }
 
+    private void OnBackspaceClicked(object sender, EventArgs e)
+    {
+        if (_digits.Length > 0)
+        {
+            _digits = _digits[..^1];
+            NumberLabel.Text = _digits;
+        }
+    }
+
     private async void OnCallClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_digits)) return;
-        await _db.LogCallAsync(_digits, "outgoing", "SIM 1", DateTime.Now);
-        _dialer.PlaceCall(_digits, -1);
+        var sim = (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
+            ? _sims[SimPicker.SelectedIndex]
+            : null;
+        var simLabel = sim?.SlotLabel ?? "SIM 1";
+        var subId = sim?.SubscriptionId ?? -1;
+
+        await _db.LogCallAsync(_digits, "outgoing", simLabel, DateTime.Now);
+        _dialer.PlaceCall(_digits, subId);
     }
 }
 `,
@@ -1347,49 +1585,116 @@ public partial class DialpadPage : ContentPage
     path: 'Views/CallsPage.xaml',
     language: 'xml',
     category: 'Vues XAML',
-    description: 'Onglet Appels épuré avec compteur animé du jour et icône officielle Burger-Phone.',
+    description: 'Onglet Appels natif : badge SIM active, bascule FR/AR, compteur doré animé, recherche, fiche client et FAB Burger-Phone.',
     content: `<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="EngineerBurgerSms.Views.CallsPage">
-    <Grid RowDefinitions="Auto,Auto,Auto,*">
-        <HorizontalStackLayout Padding="14,12" Spacing="10">
-            <Image Source="logo_engineer_burger.png" HeightRequest="44" WidthRequest="44" />
-            <VerticalStackLayout VerticalOptions="Center">
-                <Label Text="Engineer Burger | المهندس برغر" FontAttributes="Bold" FontSize="15" />
-                <Label Text="Bienvenue chez Engineer Burger | مرحباً بكم في المهندس برغر" FontSize="11" TextColor="#8C5E00" />
-            </VerticalStackLayout>
-        </HorizontalStackLayout>
-
-        <!-- Compteur animé : Appels aujourd'hui -->
-        <Border Grid.Row="1" Margin="14,0,14,10" Stroke="#FFB800" StrokeThickness="2" StrokeShape="RoundRectangle 18" BackgroundColor="#FFFFFF" Padding="16">
-            <Grid ColumnDefinitions="*,Auto">
-                <VerticalStackLayout>
-                    <Label Text="Appels aujourd'hui | مكالمات اليوم" FontSize="12" FontAttributes="Bold" TextColor="#8C5E00" />
-                    <Label x:Name="TodayCountLabel" Text="0" FontSize="34" FontAttributes="Bold" TextColor="#1E1B18" />
+             x:Class="EngineerBurgerSms.Views.CallsPage"
+             BackgroundColor="#F9F6F0">
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <!-- En-tête Engineer Burger + Badge SIM active + Toggle FR/AR -->
+            <Grid Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Image Source="logo_engineer_burger.png" HeightRequest="44" WidthRequest="44" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <HorizontalStackLayout Spacing="6">
+                        <Label Text="Engineer Burger" FontAttributes="Bold" FontSize="15" TextColor="#1E1B18" />
+                        <Border BackgroundColor="#FFF6DC" Stroke="#F3D88B" StrokeThickness="1" StrokeShape="RoundRectangle 99" Padding="7,1">
+                            <Label x:Name="ActiveSimLabel" Text="SIM 1" FontSize="10" FontAttributes="Bold" TextColor="#8C5E00" />
+                        </Border>
+                    </HorizontalStackLayout>
+                    <Label x:Name="WelcomeLabel" Text="Bienvenue chez Engineer Burger" FontSize="11" TextColor="#8C5E00" />
                 </VerticalStackLayout>
-                <Image Grid.Column="1" Source="ic_burger_phone.png" HeightRequest="50" WidthRequest="50" VerticalOptions="Center" />
+                <Button Grid.Column="2"
+                        x:Name="LangButton"
+                        Text="AR"
+                        BackgroundColor="#FFFFFF"
+                        TextColor="#1E1B18"
+                        BorderColor="#E6DEC9"
+                        BorderWidth="1"
+                        FontSize="11"
+                        FontAttributes="Bold"
+                        CornerRadius="99"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        Clicked="OnToggleLanguageClicked" />
             </Grid>
-        </Border>
 
-        <Entry Grid.Row="2" x:Name="SearchEntry" Margin="14,0,14,10" Placeholder="Rechercher un contact ou numéro" BackgroundColor="#FFFFFF" />
+            <!-- Compteur du jour avec halo doré animé -->
+            <Border Grid.Row="1"
+                    x:Name="HeroGlowBorder"
+                    Margin="14,0,14,10"
+                    Stroke="#FFB800"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 18"
+                    BackgroundColor="#FFFFFF"
+                    Padding="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label x:Name="TodayTitleLabel" Text="Appels aujourd'hui | مكالمات اليوم" FontSize="12" FontAttributes="Bold" TextColor="#8C5E00" />
+                        <Label x:Name="TodayCountLabel" Text="0" FontSize="36" FontAttributes="Bold" TextColor="#1E1B18" />
+                    </VerticalStackLayout>
+                    <Image Grid.Column="1" Source="ic_burger_phone.png" HeightRequest="52" WidthRequest="52" VerticalOptions="Center" />
+                </Grid>
+            </Border>
 
-        <CollectionView Grid.Row="3" x:Name="CallsView" EmptyView="Aucun appel pour le moment | لا توجد مكالمات حالياً">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border Style="{StaticResource CardBorder}" Margin="14,0,14,8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <VerticalStackLayout>
-                                <Label Text="{Binding PhoneNumber}" FontAttributes="Bold" FontSize="15" />
-                                <Label Text="{Binding CustomerName}" FontSize="12" TextColor="#8C5E00" />
-                                <Label Text="{Binding CallCount, StringFormat='{0} appels'}" FontSize="11" TextColor="#6A6156" />
-                            </VerticalStackLayout>
-                            <ImageButton Grid.Column="1" Source="ic_burger_phone.png" BackgroundColor="#FFF6DC" Padding="4" WidthRequest="46" HeightRequest="46" CornerRadius="14" Clicked="OnQuickCallClicked" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+            <!-- Recherche -->
+            <Border Grid.Row="2" Margin="14,0,14,10" Stroke="#E6DEC9" StrokeThickness="1" StrokeShape="RoundRectangle 12" BackgroundColor="#FFFFFF" Padding="10,2">
+                <Entry x:Name="SearchEntry"
+                       Placeholder="Rechercher un contact ou numéro"
+                       TextColor="#1E1B18"
+                       PlaceholderColor="#8C8275"
+                       TextChanged="OnSearchTextChanged" />
+            </Border>
+
+            <!-- Liste réelle SQLite (vide au démarrage) -->
+            <CollectionView Grid.Row="3"
+                            x:Name="CallsView"
+                            Margin="0,0,0,76"
+                            EmptyView="Aucun appel pour le moment | لا توجد مكالمات حالياً">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Margin="14,0,14,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCustomerRowTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding PhoneNumber}" FlowDirection="LeftToRight" FontAttributes="Bold" FontSize="15" TextColor="#1E1B18" />
+                                    <Label Text="{Binding CustomerName}" FontSize="12" TextColor="#8C5E00" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding LastSimSlotLabel}" FontSize="10" FontAttributes="Bold" TextColor="#8C5E00" />
+                                        <Label Text="{Binding CallCount, StringFormat='{0} appels'}" FontSize="11" TextColor="#6A6156" />
+                                        <Label Text="{Binding SmsSentCount, StringFormat='{0} SMS'}" FontSize="11" TextColor="#6A6156" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <ImageButton Grid.Column="1"
+                                             Source="ic_burger_phone.png"
+                                             BackgroundColor="#FFF6DC"
+                                             Padding="4"
+                                             WidthRequest="46"
+                                             HeightRequest="46"
+                                             CornerRadius="14"
+                                             VerticalOptions="Center"
+                                             Clicked="OnQuickCallClicked" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- Bouton flottant officiel Burger-Phone ouvrant le clavier -->
+        <ImageButton Source="ic_burger_phone.png"
+                     WidthRequest="60"
+                     HeightRequest="60"
+                     CornerRadius="20"
+                     BackgroundColor="#FFB800"
+                     Padding="6"
+                     HorizontalOptions="End"
+                     VerticalOptions="End"
+                     Margin="0,0,18,18"
+                     Clicked="OnOpenDialpadClicked" />
     </Grid>
 </ContentPage>
 `,
@@ -1398,7 +1703,7 @@ public partial class DialpadPage : ContentPage
     path: 'Views/CallsPage.xaml.cs',
     language: 'csharp',
     category: 'Vues XAML',
-    description: 'Chargement des appels SQLite réels et appel direct.',
+    description: 'Chargement SQLite réel, filtre recherche, animation respiration dorée, ouverture fiche client et clavier FAB.',
     content: `using EngineerBurgerSms.Models;
 using EngineerBurgerSms.Services;
 
@@ -1408,24 +1713,409 @@ public partial class CallsPage : ContentPage
 {
     private readonly DatabaseService _db;
     private readonly IDialerService _dialer;
+    private readonly ISimService _simService;
+    private readonly LocalizationService _localization;
+    private List<CustomerRecord> _allCustomers = new();
+    private CancellationTokenSource? _glowCts;
 
-    public CallsPage(DatabaseService db, IDialerService dialer)
+    public CallsPage(
+        DatabaseService db,
+        IDialerService dialer,
+        ISimService simService,
+        LocalizationService localization)
     {
         InitializeComponent();
         _db = db;
         _dialer = dialer;
+        _simService = simService;
+        _localization = localization;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        CallsView.ItemsSource = await _db.GetCustomersAsync();
+        ApplyLocalization();
+        await LoadDataAsync();
+        StartHeroGlowLoop();
     }
 
-    private void OnQuickCallClicked(object sender, EventArgs e)
+    protected override void OnDisappearing()
+    {
+        _glowCts?.Cancel();
+        base.OnDisappearing();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        var settings = await _db.GetSettingsAsync();
+        var activeSim = _simService.GetSelectedOrDefaultSim(settings.SelectedSubscriptionId);
+        ActiveSimLabel.Text = activeSim?.DisplayLabel ?? "Aucune SIM";
+
+        _allCustomers = await _db.GetCustomersAsync();
+        var events = await _db.GetCallEventsAsync();
+        var today = DateTime.Today;
+        TodayCountLabel.Text = events.Count(e => e.OccurredAt.Date == today).ToString();
+
+        ApplyFilter(SearchEntry.Text);
+    }
+
+    private void ApplyFilter(string? query)
+    {
+        var q = (query ?? string.Empty).Trim().ToLowerInvariant();
+        CallsView.ItemsSource = string.IsNullOrEmpty(q)
+            ? _allCustomers
+            : _allCustomers.Where(c =>
+                c.PhoneNumber.ToLowerInvariant().Contains(q) ||
+                c.CustomerName.ToLowerInvariant().Contains(q)).ToList();
+    }
+
+    private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        ApplyFilter(e.NewTextValue);
+    }
+
+    private void OnToggleLanguageClicked(object? sender, EventArgs e)
+    {
+        _localization.ToggleLanguage();
+        ApplyLocalization();
+    }
+
+    private void ApplyLocalization()
+    {
+        FlowDirection = _localization.CurrentFlowDirection;
+        LangButton.Text = _localization.IsArabic ? "FR" : "AR";
+        WelcomeLabel.Text = _localization.IsArabic
+            ? "مرحباً بكم في المهندس برغر"
+            : "Bienvenue chez Engineer Burger";
+        TodayTitleLabel.Text = _localization.IsArabic
+            ? "مكالمات اليوم | Appels aujourd'hui"
+            : "Appels aujourd'hui | مكالمات اليوم";
+        SearchEntry.Placeholder = _localization.IsArabic
+            ? "ابحث عن جهة اتصال أو رقم"
+            : "Rechercher un contact ou numéro";
+    }
+
+    private void OnQuickCallClicked(object? sender, EventArgs e)
     {
         if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
             _dialer.PlaceCall(c.PhoneNumber, -1);
+    }
+
+    private async void OnCustomerRowTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
+        {
+            var page = new CustomerEditPage(_db, c);
+            await Navigation.PushModalAsync(new NavigationPage(page));
+        }
+    }
+
+    private async void OnOpenDialpadClicked(object? sender, EventArgs e)
+    {
+        var page = new DialpadPage(_dialer, _simService, _db);
+        await Navigation.PushModalAsync(new NavigationPage(page));
+    }
+
+    private void StartHeroGlowLoop()
+    {
+        _glowCts?.Cancel();
+        _glowCts = new CancellationTokenSource();
+        var token = _glowCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            while (!token.IsCancellationRequested)
+            {
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    HeroGlowBorder.Stroke = Color.FromArgb("#FFE28A");
+                });
+                await Task.Delay(1400, token).ContinueWith(_ => { });
+                if (token.IsCancellationRequested) break;
+
+                await MainThread.InvokeOnMainThreadAsync(() =>
+                {
+                    HeroGlowBorder.Stroke = Color.FromArgb("#FFB800");
+                });
+                await Task.Delay(1400, token).ContinueWith(_ => { });
+            }
+        }, token);
+    }
+}
+`,
+  },
+  {
+    path: 'Views/CustomerEditPage.xaml',
+    language: 'xml',
+    category: 'Vues XAML',
+    description: 'Fiche client modale : nom optionnel, exclusion des SMS automatiques et suppression.',
+    content: `<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.CustomerEditPage"
+             BackgroundColor="#F9F6F0"
+             Title="Fiche client | بيانات العميل">
+    <VerticalStackLayout Padding="20" Spacing="14">
+        <Border Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Numéro de téléphone" FontSize="12" TextColor="#6A6156" />
+                <Label x:Name="PhoneLabel" FlowDirection="LeftToRight" FontSize="20" FontAttributes="Bold" TextColor="#1E1B18" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nom du client (optionnel)" FontSize="12" TextColor="#6A6156" />
+                <Entry x:Name="NameEntry" Placeholder="Ex. Amine, Yasmine..." BackgroundColor="#F9F6F0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout>
+                    <Label Text="Exclure des SMS automatiques" FontAttributes="Bold" />
+                    <Label Text="Ignorer ce numéro (fournisseurs, personnel)." FontSize="11" TextColor="#6A6156" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" x:Name="ExcludeSwitch" OnColor="#DC2626" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <Button Text="Enregistrer" Style="{StaticResource PrimaryButton}" Clicked="OnSaveClicked" />
+        <Button Text="Supprimer ce contact" BackgroundColor="#FEF2F2" TextColor="#DC2626" BorderColor="#FECACA" BorderWidth="1" CornerRadius="12" HeightRequest="44" Clicked="OnDeleteClicked" />
+        <Button Text="Fermer" BackgroundColor="#F5EFE6" TextColor="#6A6156" CornerRadius="12" HeightRequest="42" Clicked="OnCancelClicked" />
+    </VerticalStackLayout>
+</ContentPage>
+`,
+  },
+  {
+    path: 'Views/CustomerEditPage.xaml.cs',
+    language: 'csharp',
+    category: 'Vues XAML',
+    description: 'Enregistrement du nom/exclusion SMS ou suppression dans la base SQLite locale.',
+    content: `using EngineerBurgerSms.Models;
+using EngineerBurgerSms.Services;
+
+namespace EngineerBurgerSms.Views;
+
+public partial class CustomerEditPage : ContentPage
+{
+    private readonly DatabaseService _db;
+    private readonly CustomerRecord _customer;
+
+    public CustomerEditPage(DatabaseService db, CustomerRecord customer)
+    {
+        InitializeComponent();
+        _db = db;
+        _customer = customer;
+        PhoneLabel.Text = customer.PhoneNumber;
+        NameEntry.Text = customer.CustomerName;
+        ExcludeSwitch.IsToggled = customer.ExcludeFromSms;
+    }
+
+    private async void OnSaveClicked(object? sender, EventArgs e)
+    {
+        _customer.CustomerName = (NameEntry.Text ?? string.Empty).Trim();
+        _customer.ExcludeFromSms = ExcludeSwitch.IsToggled;
+        await _db.UpdateCustomerAsync(_customer);
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        var confirm = await DisplayAlert("Engineer Burger", "Supprimer ce contact et son historique d'appels ?", "Supprimer", "Annuler");
+        if (!confirm) return;
+        await _db.DeleteCustomerAsync(_customer.PhoneNumber);
+        await Navigation.PopModalAsync();
+    }
+
+    private async void OnCancelClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PopModalAsync();
+    }
+}
+`,
+  },
+  {
+    path: 'Views/StatsPage.xaml',
+    language: 'xml',
+    category: 'Vues XAML',
+    description: 'Onglet Statistiques : KPIs, heures de pointe, Top Clients, usage SIM 1/SIM 2, exports PDF et CSV réels.',
+    content: `<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.StatsPage"
+             BackgroundColor="#F9F6F0">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="14">
+            <Label Text="Statistiques | الإحصائيات" FontSize="20" FontAttributes="Bold" TextColor="#1E1B18" />
+
+            <!-- KPIs réels -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="Appels" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalCallsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#1E1B18" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="SMS" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalSmsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#8C5E00" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="Clients" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalClientsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#16A34A" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Export PDF et CSV réels via FileProvider -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Rapport PDF" Style="{StaticResource PrimaryButton}" Clicked="OnExportPdfClicked" />
+                <Button Grid.Column="1" Text="Sauvegarde CSV" BackgroundColor="#FFFFFF" TextColor="#1E1B18" BorderColor="#E6DEC9" BorderWidth="1" FontAttributes="Bold" CornerRadius="12" HeightRequest="48" Clicked="OnExportCsvClicked" />
+            </Grid>
+
+            <!-- Utilisation SIM 1 / SIM 2 -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Utilisation SIM 1 / SIM 2" FontAttributes="Bold" FontSize="14" />
+                    <Label x:Name="SimUsageLabel" Text="Aucun SMS envoyé pour le moment." FontSize="12" TextColor="#6A6156" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Heures de pointe -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Heures de pointe" FontAttributes="Bold" FontSize="14" />
+                    <VerticalStackLayout x:Name="PeakHoursContainer" Spacing="6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Top Clients -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Top Clients" FontAttributes="Bold" FontSize="14" />
+                    <VerticalStackLayout x:Name="TopClientsContainer" Spacing="6" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
+`,
+  },
+  {
+    path: 'Views/StatsPage.xaml.cs',
+    language: 'csharp',
+    category: 'Vues XAML',
+    description: 'Calcul réel des statistiques SQLite + génération et partage PDF/CSV natifs via FileProvider.',
+    content: `using EngineerBurgerSms.Services;
+
+namespace EngineerBurgerSms.Views;
+
+public partial class StatsPage : ContentPage
+{
+    private readonly DatabaseService _db;
+    private readonly ISimService _simService;
+    private readonly IPdfExportService _pdfService;
+
+    public StatsPage(DatabaseService db, ISimService simService, IPdfExportService pdfService)
+    {
+        InitializeComponent();
+        _db = db;
+        _simService = simService;
+        _pdfService = pdfService;
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        var customers = await _db.GetCustomersAsync();
+        var events = await _db.GetCallEventsAsync();
+        var smsLogs = await _db.GetSmsLogsAsync();
+
+        TotalCallsLabel.Text = events.Count.ToString();
+        TotalSmsLabel.Text = smsLogs.Count(l => l.Status == "Sent").ToString();
+        TotalClientsLabel.Text = customers.Count.ToString();
+
+        var sim1 = smsLogs.Count(l => l.SimSlotLabel == "SIM 1" && l.Status == "Sent");
+        var sim2 = smsLogs.Count(l => l.SimSlotLabel == "SIM 2" && l.Status == "Sent");
+        SimUsageLabel.Text = $"SIM 1 : {sim1} SMS envoyé(s)   |   SIM 2 : {sim2} SMS envoyé(s)";
+
+        PeakHoursContainer.Children.Clear();
+        var peaks = events.GroupBy(e => e.HourOfDay).OrderByDescending(g => g.Count()).Take(6).ToList();
+        if (peaks.Count == 0)
+        {
+            PeakHoursContainer.Children.Add(new Label { Text = "Aucun appel enregistré pour le moment.", FontSize = 12, TextColor = Color.FromArgb("#6A6156") });
+        }
+        else
+        {
+            var max = Math.Max(1, peaks.Max(p => p.Count()));
+            foreach (var p in peaks)
+            {
+                var row = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitionCollection
+                    {
+                        new ColumnDefinition(56),
+                        new ColumnDefinition(GridLength.Star),
+                        new ColumnDefinition(40)
+                    },
+                    ColumnSpacing = 8
+                };
+                row.Add(new Label { Text = $"{p.Key:00}h", FontSize = 12, FontAttributes = FontAttributes.Bold, VerticalOptions = LayoutOptions.Center }, 0, 0);
+                row.Add(new ProgressBar { Progress = (double)p.Count() / max, ProgressColor = Color.FromArgb("#FFB800"), VerticalOptions = LayoutOptions.Center }, 1, 0);
+                row.Add(new Label { Text = p.Count().ToString(), FontSize = 12, HorizontalTextAlignment = TextAlignment.End, VerticalOptions = LayoutOptions.Center }, 2, 0);
+                PeakHoursContainer.Children.Add(row);
+            }
+        }
+
+        TopClientsContainer.Children.Clear();
+        var top = customers.Where(c => !c.ExcludeFromSms).OrderByDescending(c => c.CallCount).Take(10).ToList();
+        if (top.Count == 0)
+        {
+            TopClientsContainer.Children.Add(new Label { Text = "Aucune donnée client pour le moment.", FontSize = 12, TextColor = Color.FromArgb("#6A6156") });
+        }
+        else
+        {
+            foreach (var c in top)
+            {
+                var label = string.IsNullOrWhiteSpace(c.CustomerName) ? c.PhoneNumber : $"{c.CustomerName} ({c.PhoneNumber})";
+                TopClientsContainer.Children.Add(new Label
+                {
+                    Text = $"{label} — {c.CallCount} appel(s) / {c.SmsSentCount} SMS",
+                    FontSize = 12,
+                    TextColor = Color.FromArgb("#1E1B18")
+                });
+            }
+        }
+    }
+
+    private async void OnExportPdfClicked(object? sender, EventArgs e)
+    {
+        var customers = await _db.GetCustomersAsync();
+        var events = await _db.GetCallEventsAsync();
+        var logs = await _db.GetSmsLogsAsync();
+        var settings = await _db.GetSettingsAsync();
+        var activeSim = _simService.GetSelectedOrDefaultSim(settings.SelectedSubscriptionId);
+
+        var path = await _pdfService.ExportReportPdfAsync(customers, events, logs, activeSim);
+        await Share.Default.RequestAsync(new ShareFileRequest
+        {
+            Title = "Rapport PDF — Engineer Burger",
+            File = new ShareFile(path)
+        });
+    }
+
+    private async void OnExportCsvClicked(object? sender, EventArgs e)
+    {
+        var path = await _db.ExportCsvAsync();
+        await Share.Default.RequestAsync(new ShareFileRequest
+        {
+            Title = "Sauvegarde CSV — Engineer Burger",
+            File = new ShareFile(path)
+        });
     }
 }
 `,
@@ -1929,35 +2619,66 @@ public partial class SettingsPage : ContentPage
 `,
   },
   {
-    path: 'README_VISUAL_STUDIO.md',
+    path: 'COMPILATION_CHECKLIST.md',
     language: 'markdown',
     category: 'Projet',
-    description: 'Guide étape par étape en français pour configurer et compiler dans Visual Studio 2022.',
-    content: `# Engineer Burger — Guide Visual Studio 2022 (.NET MAUI)
+    description: 'Checklist complète de compilation, ressources, manifeste et commandes exactes Visual Studio / dotnet build.',
+    content: `# Engineer Burger — Checklist Complète de Compilation Android
 
-## 1. Prérequis
-- Visual Studio 2022 (17.8+) avec la charge de travail **.NET Multi-platform App UI development (MAUI)**.
-- Un smartphone **Android 7.0+ (API 24+)** Dual-SIM avec Débogage USB activé.
+## 1. Fichiers obligatoires (tous présents — 0 manquant)
+- \`EngineerBurgerSms.csproj\` (net8.0-android, \`<MauiIcon>\` Burger-Phone, \`<MauiImage>\` mascotte + icône d'appel, aucune police manquante)
+- \`MauiProgram.cs\` (injection de tous les services et vues : Onboarding, Calls, Dialpad, CustomerEdit, Stats, Settings)
+- \`App.xaml\` / \`App.xaml.cs\`
+- \`AppShell.xaml\` / \`AppShell.xaml.cs\` (RTL/LTR + icônes vectorielles \`ic_tab_calls\`, \`ic_tab_stats\`, \`ic_tab_settings\`)
+- \`Resources/Styles/Colors.xaml\` & \`Resources/Styles/Styles.xaml\`
+- \`Models/Models.cs\` (\`AutoSmsEnabled = false\` strictement par défaut)
+- \`Services/Interfaces.cs\`, \`Services/DatabaseService.cs\`, \`Services/LocalizationService.cs\`
+- \`Platforms/Android/MainApplication.cs\`, \`MainActivity.cs\`, \`AndroidManifest.xml\`
+- \`Platforms/Android/InCallServiceImpl.cs\`, \`IncomingCallActivity.cs\`, \`AndroidDialerService.cs\`
+- \`Platforms/Android/SimManagerService.cs\`, \`SmsService.cs\`, \`SmsFollowUpWorker.cs\`, \`CallReceiver.cs\`
+- \`Platforms/Android/AndroidPermissionSettingsService.cs\`, \`PdfReportService.cs\`
+- \`Platforms/Android/EngineerBurgerClockWidget.cs\`, \`WidgetPinService.cs\`
+- \`Platforms/Android/Resources/drawable/\` (\`widget_bg_cream.xml\`, \`ic_tab_calls.xml\`, \`ic_tab_stats.xml\`, \`ic_tab_settings.xml\`)
+- \`Platforms/Android/Resources/xml/\` (\`engineer_burger_clock_info.xml\`, \`file_paths.xml\`)
+- \`Platforms/Android/Resources/layout/widget_engineer_burger_clock.xml\`
+- \`Views/\` (\`OnboardingPage\`, \`CallsPage\`, \`DialpadPage\`, \`CustomerEditPage\`, \`StatsPage\`, \`SettingsPage\` — tous avec \`.xaml\` et \`.xaml.cs\`)
 
-## 2. Ouverture du projet
-1. Extrayez l'archive **EngineerBurgerSms_NET_MAUI.zip**.
-2. Vérifiez la présence des deux images officielles :
-   - \`Resources/Images/logo_engineer_burger.png\` (mascotte pour l'écran de bienvenue, l'en-tête, le PDF et le widget Horloge)
-   - \`Resources/AppIcon/appicon.png\` et \`Resources/Images/ic_burger_phone.png\` (icône Burger-Phone pour l'application, la boîte de dialogue Téléphone par défaut et les boutons d'appel)
-3. Ouvrez \`EngineerBurgerSms.csproj\` dans Visual Studio 2022.
-4. Attendez la restauration automatique des packages NuGet (\`sqlite-net-pcl\`, \`Xamarin.AndroidX.Work.Runtime\`).
+## 2. Vérification stricte des ressources visuelles
+- \`Resources/AppIcon/appicon.png\` : icône **Burger-Phone** (génère \`@mipmap/appicon\` et \`@mipmap/appicon_round\`)
+- \`Resources/Images/ic_burger_phone.png\` : icône **Burger-Phone** (boutons d'appel & FAB)
+- \`Resources/Images/logo_engineer_burger.png\` : **Mascotte Engineer Burger** (splash, en-tête, PDF et widget Horloge)
 
-## 3. Lancement sur un appareil réel
-1. Sélectionnez la cible **net8.0-android** et votre smartphone Android.
-2. Appuyez sur **F5** pour compiler et déployer.
-3. Au premier lancement, l'écran d'accueil épuré affiche la mascotte et un bouton unique **Accéder à l'application** qui déclenche séquentiellement :
-   - Les autorisations d'appels, SIM et SMS.
-   - La définition de **Engineer Burger** comme **application Téléphone par défaut** (avec l'icône Burger-Phone).
-   - La proposition optionnelle d'épinglage du **widget Horloge Engineer Burger** sur l'écran d'accueil.
-4. Une fois définie comme **application Téléphone par défaut**, tout appel entrant ou sortant s'ouvre **directement dans Engineer Burger** (\`IncomingCallActivity.cs\` piloté par \`InCallServiceImpl.cs\`), y compris sur l'écran verrouillé (boutons **Répondre**, **Refuser / Raccrocher**, **Muet** et **Haut-parleur**).
-5. Dans **Paramètres**, le mini-onglet **Autorisations du téléphone** (fermé par défaut) reste **rouge** tant que les 7 autorisations réelles Android ne sont pas activées. Chaque bouton **Autoriser** redirige directement vers les vrais paramètres système Android (\`ActionApplicationDetailsSettings\`, \`ActionManageDefaultAppsSettings\` ou \`ActionAppNotificationSettings\`) et l'état repasse au **vert** automatiquement dès le retour dans l'application.
-6. Le widget Horloge (\`TextClock\`) se synchronise automatiquement sur l'heure et la date locales du téléphone.
-7. Dans **Paramètres**, l'interrupteur **Envoi automatique de SMS** est strictement **désactivé (OFF)** par défaut.
+## 3. Déclarations AndroidManifest & Composants
+- \`android:icon="@mipmap/appicon"\` & \`android:roundIcon="@mipmap/appicon_round"\`
+- \`EngineerBurgerClockWidget\` (\`APPWIDGET_UPDATE\`)
+- \`FileProvider\` (\`\${applicationId}.fileprovider\` → \`@xml/file_paths\`)
+- \`InCallServiceImpl\` (enregistré via attribut \`[Service]\`, \`BIND_INCALL_SERVICE\`, \`IN_CALL_SERVICE_UI=true\`)
+- \`IncomingCallActivity\` (enregistrée via attribut \`[Activity]\`, \`ShowWhenLocked\`, \`TurnScreenOn\`)
+- Permissions : \`READ_CALL_LOG\`, \`READ_PHONE_STATE\`, \`READ_PHONE_NUMBERS\`, \`CALL_PHONE\`, \`ANSWER_PHONE_CALLS\`, \`MANAGE_OWN_CALLS\`, \`SEND_SMS\`, \`POST_NOTIFICATIONS\`, \`WAKE_LOCK\`, \`USE_FULL_SCREEN_INTENT\`, \`MODIFY_AUDIO_SETTINGS\`, \`RECEIVE_BOOT_COMPLETED\`
+
+## 4. Dépendances NuGet
+- \`Microsoft.Maui.Controls\` \`8.0.91\`
+- \`sqlite-net-pcl\` \`1.9.172\`
+- \`SQLitePCLRaw.bundle_green\` \`2.1.10\`
+- \`Xamarin.AndroidX.Work.Runtime\` \`2.9.0.2\`
+
+## 5. Gardes de niveau d'API Android
+- \`API 24+\` : \`minSdkVersion\` (PDF natif, FileProvider, SQLite)
+- \`API 26+\` : \`ANSWER_PHONE_CALLS\`, \`ActionAppNotificationSettings\`, \`RequestPinAppWidget\`
+- \`API 27+\` : \`SetShowWhenLocked(true)\`, \`SetTurnScreenOn(true)\`
+- \`API 29+\` : \`RoleManager.RoleDialer\`
+- \`API 31+\` : \`SmsManager.CreateForSubscriptionId\`
+- \`API 33+\` : \`POST_NOTIFICATIONS\`
+
+## 6. Commandes exactes de compilation (Visual Studio ou CLI)
+\`\`\`bash
+dotnet restore EngineerBurgerSms.csproj
+dotnet build EngineerBurgerSms.csproj -f net8.0-android -c Release
+\`\`\`
+Pour installer directement sur un téléphone Android branché en USB :
+\`\`\`bash
+dotnet build EngineerBurgerSms.csproj -f net8.0-android -c Debug -t:Run
+\`\`\`
 `,
   },
 ];

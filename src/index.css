@@ -23,6 +23,10 @@
     background-color: #f9f6f0;
     color: #1e1b18;
     font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+    overscroll-behavior: none;
+    touch-action: pan-y;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
   }
 
   html[dir="rtl"] {
@@ -31,6 +35,16 @@
 
   body {
     overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   .tabular-nums {

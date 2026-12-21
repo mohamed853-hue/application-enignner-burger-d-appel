@@ -32,13 +32,13 @@ export const mauiCoreFiles: MauiFileEntry[] = [
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Icône officielle Burger-Phone (lanceur + fenêtre Téléphone par défaut) -->
-    <MauiIcon Include="Resources\\AppIcon\\appicon.png" Color="#F9F6F0" />
+    <!-- Icône officielle Burger-Phone (lanceur APK + fenêtre Téléphone par défaut) -->
+    <MauiIcon Include="Resources\\AppIcon\\appicon.png" Color="#FFFFFF" />
     <!-- Mascotte Engineer Burger (splash screen, en-tête, PDF, widget Horloge) -->
     <MauiImage Include="Resources\\Images\\logo_engineer_burger.png" />
+    <!-- Icône d'appel Burger-Phone (boutons d'appel et FAB clavier) -->
     <MauiImage Include="Resources\\Images\\ic_burger_phone.png" />
     <MauiSplashScreen Include="Resources\\Images\\logo_engineer_burger.png" Color="#F9F6F0" BaseSize="220,220" />
-    <MauiFont Include="Resources\\Fonts\\*" />
   </ItemGroup>
 
   <ItemGroup>
@@ -66,13 +66,7 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
-        builder
-            .UseMauiApp<App>()
-            .ConfigureFonts(fonts =>
-            {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-            });
+        builder.UseMauiApp<App>();
 
         builder.Services.AddSingleton<DatabaseService>();
         builder.Services.AddSingleton<LocalizationService>();
@@ -90,6 +84,7 @@ public static class MauiProgram
         builder.Services.AddTransient<OnboardingPage>();
         builder.Services.AddTransient<CallsPage>();
         builder.Services.AddTransient<DialpadPage>();
+        builder.Services.AddTransient<CustomerEditPage>();
         builder.Services.AddTransient<StatsPage>();
         builder.Services.AddTransient<SettingsPage>();
 
@@ -165,20 +160,56 @@ public partial class App : Application
     <TabBar>
         <ShellContent x:Name="CallsTab"
                       Title="Appels"
-                      Icon="ic_phone.png"
+                      Icon="ic_tab_calls"
                       ContentTemplate="{DataTemplate views:CallsPage}" />
 
         <ShellContent x:Name="StatsTab"
                       Title="Statistiques"
-                      Icon="ic_chart.png"
+                      Icon="ic_tab_stats"
                       ContentTemplate="{DataTemplate views:StatsPage}" />
 
         <ShellContent x:Name="SettingsTab"
                       Title="Paramètres"
-                      Icon="ic_settings.png"
+                      Icon="ic_tab_settings"
                       ContentTemplate="{DataTemplate views:SettingsPage}" />
     </TabBar>
 </Shell>
+`,
+  },
+  {
+    path: 'AppShell.xaml.cs',
+    language: 'csharp',
+    category: 'Projet',
+    description: 'Code-behind AppShell : bascule RTL/LTR et titres bilingues (FR / AR) des 3 onglets.',
+    content: `using EngineerBurgerSms.Services;
+
+namespace EngineerBurgerSms;
+
+public partial class AppShell : Shell
+{
+    private readonly LocalizationService _localization;
+
+    public AppShell(LocalizationService localization)
+    {
+        InitializeComponent();
+        _localization = localization;
+        _localization.LanguageChanged += OnLanguageChanged;
+        ApplyLocalization();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        MainThread.BeginInvokeOnMainThread(ApplyLocalization);
+    }
+
+    private void ApplyLocalization()
+    {
+        FlowDirection = _localization.CurrentFlowDirection;
+        CallsTab.Title = _localization.IsArabic ? "المكالمات" : "Appels";
+        StatsTab.Title = _localization.IsArabic ? "الإحصائيات" : "Statistiques";
+        SettingsTab.Title = _localization.IsArabic ? "الإعدادات" : "Paramètres";
+    }
+}
 `,
   },
   {
@@ -505,11 +536,26 @@ public class DatabaseService
         });
     }
 
+    public async Task<CustomerRecord?> GetCustomerByPhoneAsync(string rawPhone)
+    {
+        await InitializeAsync();
+        var phone = NormalizePhone(rawPhone);
+        return await _db!.Table<CustomerRecord>()
+            .FirstOrDefaultAsync(c => c.PhoneNumber == phone);
+    }
+
     public async Task UpdateCustomerAsync(CustomerRecord customer)
     {
         await InitializeAsync();
         customer.CustomerName = (customer.CustomerName ?? string.Empty).Trim();
         await _db!.UpdateAsync(customer);
+    }
+
+    public async Task DeleteCustomerAsync(string phoneNumber)
+    {
+        await InitializeAsync();
+        await _db!.ExecuteAsync("DELETE FROM Customers WHERE PhoneNumber = ?", phoneNumber);
+        await _db!.ExecuteAsync("DELETE FROM CallEvents WHERE PhoneNumber = ?", phoneNumber);
     }
 
     public async Task AddSmsLogAsync(SmsLogEntry log)

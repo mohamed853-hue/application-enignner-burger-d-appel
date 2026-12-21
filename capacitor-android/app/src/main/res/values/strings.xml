@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Engineer Burger</string>
+    <string name="title_activity_main">Engineer Burger</string>
+    <string name="package_name">com.engineerburger.callmanager</string>
+    <string name="custom_url_scheme">com.engineerburger.callmanager</string>
+</resources>

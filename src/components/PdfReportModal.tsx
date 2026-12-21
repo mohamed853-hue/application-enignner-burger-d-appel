@@ -6,6 +6,7 @@ interface PdfReportModalProps {
   lang: Language;
   t: Translations;
   analytics: AnalyticsSummary;
+  onPrint: () => void;
   onClose: () => void;
 }
 
@@ -13,6 +14,7 @@ export function PdfReportModal({
   lang,
   t,
   analytics,
+  onPrint,
   onClose,
 }: PdfReportModalProps) {
   const isRtl = lang === 'ar';
@@ -38,7 +40,7 @@ export function PdfReportModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={onPrint}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFB800] hover:bg-[#E5A600] px-3.5 py-1.5 text-xs font-bold text-[#1E1B18] cursor-pointer"
             >
               <Printer className="h-3.5 w-3.5" />

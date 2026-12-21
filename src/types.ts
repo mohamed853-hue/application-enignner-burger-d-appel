@@ -10,7 +10,7 @@ export type CallDirection = 'incoming' | 'outgoing' | 'missed';
 
 export interface SimCardInfo {
   id: number;
-  slotIndex: 0 | 1;
+  slotIndex: number;
   slotLabel: string; // e.g., "SIM 1"
   carrierName: string; // e.g., "Djezzy"
   numberHint: string;

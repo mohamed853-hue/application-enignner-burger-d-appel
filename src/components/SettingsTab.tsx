@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -46,6 +46,17 @@ export function SettingsTab({
         ? '48'
         : 'custom',
   );
+
+  useEffect(() => {
+    setDraft(settings);
+    setDelayMode(
+      settings.delayHours === 24
+        ? '24'
+        : settings.delayHours === 48
+          ? '48'
+          : 'custom',
+    );
+  }, [settings]);
 
   const sampleName = lang === 'ar' ? 'أمين' : 'Amine';
   const previewNamed = buildSmsMessage(draft, sampleName);

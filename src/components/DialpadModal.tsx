@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Delete, X } from 'lucide-react';
 import type { Language, SimCardInfo } from '../types';
 import type { Translations } from '../utils/i18n';
@@ -8,6 +8,7 @@ interface DialpadModalProps {
   t: Translations;
   sims: SimCardInfo[];
   defaultSimId: number;
+  initialPhoneNumber?: string;
   onClose: () => void;
   onCall: (phoneNumber: string, simSlotLabel: string) => void;
 }
@@ -32,12 +33,17 @@ export function DialpadModal({
   t,
   sims,
   defaultSimId,
+  initialPhoneNumber = '',
   onClose,
   onCall,
 }: DialpadModalProps) {
-  const [digits, setDigits] = useState('');
+  const [digits, setDigits] = useState(initialPhoneNumber);
   const [selectedSimId, setSelectedSimId] = useState<number>(defaultSimId);
   const isRtl = lang === 'ar';
+
+  useEffect(() => {
+    setDigits(initialPhoneNumber);
+  }, [initialPhoneNumber]);
 
   const activeSim = sims.find((s) => s.id === selectedSimId) ?? sims[0];
 

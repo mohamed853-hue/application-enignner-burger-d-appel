@@ -1,0 +1,67 @@
+name: Build Capacitor Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - capacitor-android/**
+      - src/**
+      - assets/**
+      - package.json
+      - package-lock.json
+      - capacitor.config.ts
+      - vite.config.ts
+      - .github/workflows/capacitor-android-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Type-check and test
+        run: |
+          npm run lint
+          npm test
+
+      - name: Build web assets and sync Android project
+        run: npm run cap:sync
+
+      - name: Build debug APK
+        working-directory: capacitor-android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngineerBurger-capacitor-debug-apk
+          path: capacitor-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -15,6 +15,8 @@ import { PdfReportModal } from './components/PdfReportModal';
 import { SettingsTab } from './components/SettingsTab';
 import { StatsTab } from './components/StatsTab';
 import { createEmptyState } from './data/seedData';
+import { engineerBurgerNative, isAndroidNative } from './native/engineerBurger';
+import { mergeNativeSnapshot } from './native/nativeState';
 import type {
   AppSettings,
   AppStateData,
@@ -73,6 +75,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('calls');
   const [editingCustomer, setEditingCustomer] = useState<CustomerRecord | null>(null);
   const [dialpadOpen, setDialpadOpen] = useState(false);
+  const [dialpadInitialValue, setDialpadInitialValue] = useState('');
   const [pdfOpen, setPdfOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [isIdle, setIsIdle] = useState(() =>
@@ -144,6 +147,67 @@ export default function App() {
     }, 3000);
   };
 
+  useEffect(() => {
+    if (!isAndroidNative()) return;
+    let active = true;
+
+    const refreshNativeState = async () => {
+      try {
+        const snapshot = await engineerBurgerNative.getSnapshot();
+        if (active) {
+          setState((current) => mergeNativeSnapshot(current, snapshot));
+          if (snapshot.openDialpad) {
+            setDialpadInitialValue(snapshot.pendingDialNumber ?? '');
+            setDialpadOpen(true);
+          }
+        }
+      } catch (error) {
+        if (active) {
+          showToast(error instanceof Error ? error.message : String(error));
+        }
+      }
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshNativeState();
+      }
+    };
+
+    void refreshNativeState();
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('engineerBurgerIntent', refreshNativeState);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('engineerBurgerIntent', refreshNativeState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAndroidNative()) return;
+    let active = true;
+
+    void engineerBurgerNative.syncAutomationData({
+      settings: state.settings,
+      customers: state.customers,
+    }).then((result) => {
+      if (active && result.error) {
+        showToast(result.error);
+      }
+    }).catch((error: unknown) => {
+      if (active) {
+        showToast(error instanceof Error ? error.message : String(error));
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [state.customers, state.permissions, state.settings]);
+
   const activeSim =
     state.sims.find((s) => s.id === state.settings.selectedSimId) ?? state.sims[0];
 
@@ -167,12 +231,35 @@ export default function App() {
     setLang((prev) => (prev === 'fr' ? 'ar' : 'fr'));
   };
 
-  const handleOpenPermissionSettings = (_item: PermissionDefinition | 'all') => {
-    // Le bandeau informatif intégré affiche déjà le chemin exact des Paramètres Android
-    // sans superposition ni simulation d'autorisation.
+  const handleOpenPermissionSettings = (item: PermissionDefinition | 'all') => {
+    if (!isAndroidNative()) return;
+    const permission = item === 'all' ? 'all' : item.key;
+    void (async () => {
+      await engineerBurgerNative.requestPermission({ permission });
+      const snapshot = await engineerBurgerNative.getSnapshot();
+      setState((prev) => mergeNativeSnapshot(prev, snapshot));
+    })().catch((error: unknown) => {
+      showToast(error instanceof Error ? error.message : String(error));
+    });
   };
 
   const handlePinWidget = () => {
+    if (isAndroidNative()) {
+      void engineerBurgerNative.pinWidget().then(({ requested }) => {
+        if (!requested) {
+          showToast(lang === 'ar'
+            ? 'تعذر تثبيت الأداة على هذا الجهاز.'
+            : 'Android ne permet pas d’épingler le widget sur cet appareil.');
+          return;
+        }
+        showToast(lang === 'ar'
+          ? 'اختر إضافة لتثبيت الأداة على الشاشة الرئيسية.'
+          : 'Confirmez l’ajout dans Android pour épingler le widget.');
+      }).catch((error: unknown) => {
+        showToast(error instanceof Error ? error.message : String(error));
+      });
+      return;
+    }
     setState((prev) => ({ ...prev, widgetPinned: true }));
     showToast(t.widgetToastPinned);
   };
@@ -184,6 +271,18 @@ export default function App() {
   const handlePlaceCall = (rawPhone: string, simSlotLabel: string) => {
     const phone = normalizePhoneNumber(rawPhone);
     if (!phone) return;
+    if (isAndroidNative()) {
+      const selectedSim = state.sims.find((sim) => sim.slotLabel === simSlotLabel);
+      void engineerBurgerNative.placeCall({
+        phoneNumber: phone,
+        subscriptionId: selectedSim?.id ?? state.settings.selectedSimId,
+      }).then(() => {
+        showToast(`${t.dialingToast} ${simSlotLabel} : ${phone}`);
+      }).catch((error: unknown) => {
+        showToast(error instanceof Error ? error.message : String(error));
+      });
+      return;
+    }
     const now = new Date();
     const iso = now.toISOString();
     const hour = now.getHours();
@@ -268,8 +367,30 @@ export default function App() {
 
   const handleExportCsv = () => {
     const csv = generateCsvContent(state.customers, state.callHistory, state.smsLogs);
+    if (isAndroidNative()) {
+      void engineerBurgerNative.shareCsv({ content: csv }).then(() => {
+        showToast(t.toastCsvExported);
+      }).catch((error: unknown) => {
+        showToast(error instanceof Error ? error.message : String(error));
+      });
+      return;
+    }
     downloadCsvFile(csv);
     showToast(t.toastCsvExported);
+  };
+
+  const handlePrintReport = () => {
+    if (!isAndroidNative()) {
+      window.print();
+      return;
+    }
+    void engineerBurgerNative.sharePdfReport({
+      customers: state.customers,
+      callHistory: state.callHistory,
+      smsLogs: state.smsLogs,
+    }).catch((error: unknown) => {
+      showToast(error instanceof Error ? error.message : String(error));
+    });
   };
 
   if (!state.onboardingDone && !autostart) {
@@ -354,7 +475,10 @@ export default function App() {
             activeSimSlot={activeSim?.slotLabel ?? 'SIM 1'}
             onSelectCustomer={(c) => setEditingCustomer(c)}
             onQuickCall={handlePlaceCall}
-            onOpenDialpad={() => setDialpadOpen(true)}
+            onOpenDialpad={() => {
+              setDialpadInitialValue('');
+              setDialpadOpen(true);
+            }}
           />
         )}
         {activeTab === 'stats' && (
@@ -442,7 +566,11 @@ export default function App() {
           t={t}
           sims={state.sims}
           defaultSimId={state.settings.selectedSimId}
-          onClose={() => setDialpadOpen(false)}
+          initialPhoneNumber={dialpadInitialValue}
+          onClose={() => {
+            setDialpadOpen(false);
+            setDialpadInitialValue('');
+          }}
           onCall={handlePlaceCall}
         />
       )}
@@ -452,6 +580,7 @@ export default function App() {
           lang={lang}
           t={t}
           analytics={analytics}
+          onPrint={handlePrintReport}
           onClose={() => setPdfOpen(false)}
         />
       )}

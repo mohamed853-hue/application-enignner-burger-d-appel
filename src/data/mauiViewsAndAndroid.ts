@@ -2626,7 +2626,7 @@ public partial class SettingsPage : ContentPage
     content: `# Engineer Burger — Checklist Complète de Compilation Android
 
 ## 1. Fichiers obligatoires (tous présents — 0 manquant)
-- \`EngineerBurgerSms.csproj\` (net8.0-android, \`<MauiIcon>\` Burger-Phone, \`<MauiImage>\` mascotte + icône d'appel, aucune police manquante)
+- \`EngineerBurgerSms.csproj\` (net10.0-android36.0, \`<MauiIcon>\` Burger-Phone, \`<MauiImage>\` mascotte + icône d'appel, aucune police manquante)
 - \`MauiProgram.cs\` (injection de tous les services et vues : Onboarding, Calls, Dialpad, CustomerEdit, Stats, Settings)
 - \`App.xaml\` / \`App.xaml.cs\`
 - \`AppShell.xaml\` / \`AppShell.xaml.cs\` (RTL/LTR + icônes vectorielles \`ic_tab_calls\`, \`ic_tab_stats\`, \`ic_tab_settings\`)
@@ -2657,10 +2657,10 @@ public partial class SettingsPage : ContentPage
 - Permissions : \`READ_CALL_LOG\`, \`READ_PHONE_STATE\`, \`READ_PHONE_NUMBERS\`, \`CALL_PHONE\`, \`ANSWER_PHONE_CALLS\`, \`MANAGE_OWN_CALLS\`, \`SEND_SMS\`, \`POST_NOTIFICATIONS\`, \`WAKE_LOCK\`, \`USE_FULL_SCREEN_INTENT\`, \`MODIFY_AUDIO_SETTINGS\`, \`RECEIVE_BOOT_COMPLETED\`
 
 ## 4. Dépendances NuGet
-- \`Microsoft.Maui.Controls\` \`8.0.91\`
+- \`Microsoft.Maui.Controls\` \`10.0.130\`
 - \`sqlite-net-pcl\` \`1.9.172\`
 - \`SQLitePCLRaw.bundle_green\` \`2.1.10\`
-- \`Xamarin.AndroidX.Work.Runtime\` \`2.9.0.2\`
+- \`Xamarin.AndroidX.Work.Runtime\` \`2.12.0\`
 
 ## 5. Gardes de niveau d'API Android
 - \`API 24+\` : \`minSdkVersion\` (PDF natif, FileProvider, SQLite)
@@ -2673,11 +2673,11 @@ public partial class SettingsPage : ContentPage
 ## 6. Commandes exactes de compilation (Visual Studio ou CLI)
 \`\`\`bash
 dotnet restore EngineerBurgerSms.csproj
-dotnet build EngineerBurgerSms.csproj -f net8.0-android -c Release
+dotnet publish EngineerBurgerSms.csproj -f net10.0-android36.0 -c Release
 \`\`\`
 Pour installer directement sur un téléphone Android branché en USB :
 \`\`\`bash
-dotnet build EngineerBurgerSms.csproj -f net8.0-android -c Debug -t:Run
+dotnet build EngineerBurgerSms.csproj -f net10.0-android36.0 -c Debug -t:Run
 \`\`\`
 `,
   },

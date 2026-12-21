@@ -11,11 +11,11 @@ export const mauiCoreFiles: MauiFileEntry[] = [
     path: 'EngineerBurgerSms.csproj',
     language: 'xml',
     category: 'Projet',
-    description: 'Projet .NET 8 MAUI Android avec SQLite et AndroidX WorkManager.',
+    description: '.NET 10 MAUI Android project with SQLite and AndroidX WorkManager.',
     content: `<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0-android</TargetFrameworks>
+    <TargetFrameworks>net10.0-android36.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>EngineerBurgerSms</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -42,10 +42,10 @@ export const mauiCoreFiles: MauiFileEntry[] = [
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Maui.Controls" Version="8.0.91" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     <PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
-    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.9.0.2" />
+    <PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.12.0" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,6 @@
+{
+  "name": "Engineer Burger — Gestion Appels & SMS Dual-SIM",
+  "description": "Application mobile bilingue (FR/AR) Engineer Burger pour le suivi des appels clients, l'automatisation SMS Dual-SIM hors ligne, les statistiques et le projet complet .NET MAUI pour Visual Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

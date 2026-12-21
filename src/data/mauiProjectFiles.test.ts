@@ -154,3 +154,15 @@ test('all MauiProgram registrations correspond to existing files and classes', (
     );
   }
 });
+
+test('database initialization is awaited and serialized before exposing the connection', () => {
+  const app = byPath.get('App.xaml.cs') ?? '';
+  const db = byPath.get('Services/DatabaseService.cs') ?? '';
+
+  assert.equal(app.includes('_ = databaseService.InitializeAsync();'), false);
+  assert.ok(db.includes('await _initializationLock.WaitAsync();'));
+  assert.ok(db.includes('_initializationLock.Release();'));
+  assert.ok(
+    db.indexOf('_db = db;') > db.indexOf('await db.CreateTableAsync<AppSettings>();'),
+  );
+});

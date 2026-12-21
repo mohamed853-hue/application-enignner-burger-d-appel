@@ -7,25 +7,36 @@ namespace EngineerBurgerSms.Services;
 public class DatabaseService
 {
     private SQLiteAsyncConnection? _db;
+    private readonly SemaphoreSlim _initializationLock = new(1, 1);
     private readonly string _dbPath =
         Path.Combine(FileSystem.AppDataDirectory, "engineer_burger.db3");
 
     public async Task InitializeAsync()
     {
-        if (_db is not null) return;
-
-        _db = new SQLiteAsyncConnection(_dbPath);
-        await _db.CreateTableAsync<CustomerRecord>();
-        await _db.CreateTableAsync<CallEvent>();
-        await _db.CreateTableAsync<SmsLogEntry>();
-        await _db.CreateTableAsync<AppSettings>();
-
-        // Seuls les paramètres par défaut (AutoSmsEnabled = false) sont créés.
-        // Aucun contact ni appel fictif n'est inséré.
-        var settings = await _db.Table<AppSettings>().FirstOrDefaultAsync();
-        if (settings is null)
+        await _initializationLock.WaitAsync();
+        try
         {
-            await _db.InsertAsync(new AppSettings { AutoSmsEnabled = false });
+            if (_db is not null) return;
+
+            var db = new SQLiteAsyncConnection(_dbPath);
+            await db.CreateTableAsync<CustomerRecord>();
+            await db.CreateTableAsync<CallEvent>();
+            await db.CreateTableAsync<SmsLogEntry>();
+            await db.CreateTableAsync<AppSettings>();
+
+            // Seuls les paramètres par défaut (AutoSmsEnabled = false) sont créés.
+            // Aucun contact ni appel fictif n'est inséré.
+            var settings = await db.Table<AppSettings>().FirstOrDefaultAsync();
+            if (settings is null)
+            {
+                await db.InsertAsync(new AppSettings { AutoSmsEnabled = false });
+            }
+
+            _db = db;
+        }
+        finally
+        {
+            _initializationLock.Release();
         }
     }
 

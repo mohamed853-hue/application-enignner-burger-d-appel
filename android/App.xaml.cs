@@ -5,10 +5,9 @@ namespace EngineerBurgerSms;
 
 public partial class App : Application
 {
-    public App(OnboardingPage onboardingPage, DatabaseService databaseService, LocalizationService localization)
+    public App(OnboardingPage onboardingPage, LocalizationService localization)
     {
         InitializeComponent();
-        _ = databaseService.InitializeAsync();
 
         var done = Preferences.Default.Get("onboarding_done", false);
         MainPage = done

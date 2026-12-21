@@ -114,6 +114,14 @@ test('CSV export escapes quoted C# fields in each row type', () => {
   assert.ok(db.includes(String.raw`sb.AppendLine($"SMS,\"{l.PhoneNumber}\",\"{l.CustomerName}\",`));
 });
 
+test('Android call files disambiguate platform CallState and Button types', () => {
+  const callService = byPath.get('Platforms/Android/InCallServiceImpl.cs') ?? '';
+  const callActivity = byPath.get('Platforms/Android/IncomingCallActivity.cs') ?? '';
+
+  assert.ok(callService.includes('using CallState = Android.Telecom.CallState;'));
+  assert.ok(callActivity.includes('using Button = Android.Widget.Button;'));
+});
+
 test('all MauiProgram registrations correspond to existing files and classes', () => {
   const mauiProgram = byPath.get('MauiProgram.cs') ?? '';
   const combinedSource = allMauiProjectFiles.map((f) => f.content).join('\n');

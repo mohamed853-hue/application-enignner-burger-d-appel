@@ -383,6 +383,7 @@ using Android.OS;
 using Android.Telecom;
 using Android.Telephony;
 using EngineerBurgerSms.Services;
+using CallState = Android.Telecom.CallState;
 
 namespace EngineerBurgerSms.Platforms.Android;
 
@@ -579,6 +580,7 @@ using Android.Views;
 using Android.Widget;
 using AndroidX.AppCompat.App;
 using EngineerBurgerSms.Services;
+using Button = Android.Widget.Button;
 using Color = Android.Graphics.Color;
 using Orientation = Android.Widget.Orientation;
 

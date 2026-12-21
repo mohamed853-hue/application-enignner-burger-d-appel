@@ -5,6 +5,7 @@ using Android.OS;
 using Android.Telecom;
 using Android.Telephony;
 using EngineerBurgerSms.Services;
+using CallState = Android.Telecom.CallState;
 
 namespace EngineerBurgerSms.Platforms.Android;
 

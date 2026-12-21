@@ -4,7 +4,7 @@ Le projet Capacitor réutilise l'interface React et ajoute les fonctions Android
 
 ## Compilation locale
 
-Prérequis : Node.js 24, JDK 21 et Android SDK 36.
+Prérequis : Node.js 24, JDK 21 et Android SDK 37.2.
 
 Depuis la racine du dépôt :
 

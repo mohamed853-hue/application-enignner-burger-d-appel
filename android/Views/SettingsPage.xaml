@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.SettingsPage">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="14">
+
+            <!-- Mini-onglet dépliable des autorisations (fermé par défaut, rouge jusqu'à 7/7) -->
+            <Border x:Name="PermissionsHeaderBorder"
+                    BackgroundColor="#FEF2F2"
+                    Stroke="#DC2626"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid Padding="14" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnTogglePermissionsPanel" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Spacing="2">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label x:Name="PermissionsTitleLabel"
+                                       Text="Autorisations du téléphone"
+                                       FontAttributes="Bold"
+                                       FontSize="15"
+                                       TextColor="#991B1B" />
+                                <Border x:Name="PermissionsCountBadge"
+                                        BackgroundColor="#DC2626"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 6"
+                                        Padding="7,2">
+                                    <Label x:Name="PermissionsCountLabel"
+                                           Text="0/7"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="White" />
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label x:Name="PermissionsHintLabel"
+                                   Text="Touchez pour ouvrir et autoriser dans les paramètres du téléphone."
+                                   FontSize="12"
+                                   TextColor="#B91C1C" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1"
+                               x:Name="PermissionsChevronLabel"
+                               Text="▼"
+                               FontSize="14"
+                               TextColor="#DC2626"
+                               VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Fermé par défaut (IsVisible="False") -->
+                    <VerticalStackLayout x:Name="PermissionsListPanel"
+                                         IsVisible="False"
+                                         BackgroundColor="#FFFFFF"
+                                         Padding="12"
+                                         Spacing="8">
+                        <VerticalStackLayout x:Name="PermissionsRowsContainer" Spacing="8" />
+                        <Button x:Name="OpenAllSettingsButton"
+                                Text="Ouvrir les paramètres de l'application"
+                                BackgroundColor="#DC2626"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                CornerRadius="10"
+                                HeightRequest="40"
+                                Clicked="OnOpenAllSettingsClicked" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Envoi automatique de SMS | إرسال الرسائل التلقائي" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" x:Name="AutoSmsSwitch" IsToggled="False" OnColor="#FFB800" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Carte SIM d'envoi" FontAttributes="Bold" />
+                    <Picker x:Name="SimPicker" />
+                    <Label Text="Modèle SMS (tag {nom} optionnel)" FontAttributes="Bold" />
+                    <Editor x:Name="TemplateEditor" AutoSize="TextChanges" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Ajouter le nom à la fin (si disponible)" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" x:Name="AppendNameSwitch" OnColor="#FFB800" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Délai après appel (heures)" />
+                    <Entry x:Name="DelayEntry" Keyboard="Numeric" />
+                    <Label Text="Limite par cycle (ex. 10, 20, 50)" />
+                    <Entry x:Name="BatchEntry" Keyboard="Numeric" />
+                    <Label Text="Anti-spam (jours)" />
+                    <Entry x:Name="CooldownDaysEntry" Keyboard="Numeric" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Enregistrer les paramètres" Style="{StaticResource PrimaryButton}" Clicked="OnSaveClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

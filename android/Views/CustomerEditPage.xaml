@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.CustomerEditPage"
+             BackgroundColor="#F9F6F0"
+             Title="Fiche client | بيانات العميل">
+    <VerticalStackLayout Padding="20" Spacing="14">
+        <Border Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Numéro de téléphone" FontSize="12" TextColor="#6A6156" />
+                <Label x:Name="PhoneLabel" FlowDirection="LeftToRight" FontSize="20" FontAttributes="Bold" TextColor="#1E1B18" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Nom du client (optionnel)" FontSize="12" TextColor="#6A6156" />
+                <Entry x:Name="NameEntry" Placeholder="Ex. Amine, Yasmine..." BackgroundColor="#F9F6F0" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Border Style="{StaticResource CardBorder}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <VerticalStackLayout>
+                    <Label Text="Exclure des SMS automatiques" FontAttributes="Bold" />
+                    <Label Text="Ignorer ce numéro (fournisseurs, personnel)." FontSize="11" TextColor="#6A6156" />
+                </VerticalStackLayout>
+                <Switch Grid.Column="1" x:Name="ExcludeSwitch" OnColor="#DC2626" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <Button Text="Enregistrer" Style="{StaticResource PrimaryButton}" Clicked="OnSaveClicked" />
+        <Button Text="Supprimer ce contact" BackgroundColor="#FEF2F2" TextColor="#DC2626" BorderColor="#FECACA" BorderWidth="1" CornerRadius="12" HeightRequest="44" Clicked="OnDeleteClicked" />
+        <Button Text="Fermer" BackgroundColor="#F5EFE6" TextColor="#6A6156" CornerRadius="12" HeightRequest="42" Clicked="OnCancelClicked" />
+    </VerticalStackLayout>
+</ContentPage>

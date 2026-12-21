@@ -1,0 +1,76 @@
+name: Build and publish Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - android/**
+      - .github/workflows/android-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Restore project
+        run: dotnet restore android/EngineerBurgerSms.csproj
+
+      - name: Build debug APK
+        run: dotnet publish android/EngineerBurgerSms.csproj --configuration Debug --framework net8.0-android -p:AndroidPackageFormats=apk
+
+      - name: Locate APK
+        shell: bash
+        run: |
+          mapfile -t apks < <(find android/bin/Debug/net8.0-android -type f -name '*.apk' | sort)
+          if (( ${#apks[@]} != 1 )); then
+            printf 'Expected exactly one APK, found %s\n' "${#apks[@]}"
+            printf '%s\n' "${apks[@]}"
+            exit 1
+          fi
+          cp "${apks[0]}" "$GITHUB_WORKSPACE/EngineerBurgerSms.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EngineerBurgerSms-debug-apk
+          path: EngineerBurgerSms.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish stable download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view android-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload android-latest EngineerBurgerSms.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create android-latest EngineerBurgerSms.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Engineer Burger Android APK" \
+              --notes "Debug APK built automatically from the main branch."
+          fi

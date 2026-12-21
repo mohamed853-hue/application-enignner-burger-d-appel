@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.DialpadPage"
+             BackgroundColor="#F9F6F0"
+             Title="Clavier | لوحة الاتصال">
+    <VerticalStackLayout Padding="20" Spacing="14" VerticalOptions="End">
+        <Border Stroke="#E6DEC9" StrokeThickness="1" StrokeShape="RoundRectangle 14" BackgroundColor="#FFFFFF" Padding="12,8">
+            <Picker x:Name="SimPicker" Title="Carte SIM d'appel" TextColor="#1E1B18" />
+        </Border>
+
+        <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center" Padding="4,8">
+            <Label x:Name="NumberLabel"
+                   Text=""
+                   FlowDirection="LeftToRight"
+                   FontSize="30"
+                   FontAttributes="Bold"
+                   TextColor="#1E1B18"
+                   HorizontalTextAlignment="Center"
+                   VerticalOptions="Center" />
+            <Button Grid.Column="1"
+                    Text="⌫"
+                    BackgroundColor="#F5EFE6"
+                    TextColor="#1E1B18"
+                    CornerRadius="12"
+                    WidthRequest="48"
+                    HeightRequest="44"
+                    Clicked="OnBackspaceClicked" />
+        </Grid>
+
+        <Grid FlowDirection="LeftToRight" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Button Grid.Row="0" Grid.Column="0" Text="1" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="0" Grid.Column="1" Text="2" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="0" Grid.Column="2" Text="3" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="0" Text="4" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="1" Text="5" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="1" Grid.Column="2" Text="6" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="0" Text="7" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="1" Text="8" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="2" Grid.Column="2" Text="9" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="0" Text="*" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="1" Text="0" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+            <Button Grid.Row="3" Grid.Column="2" Text="#" BackgroundColor="#FFFFFF" TextColor="#1E1B18" FontSize="22" HeightRequest="56" CornerRadius="16" BorderColor="#E6DEC9" BorderWidth="1" Clicked="OnDigitClicked" />
+        </Grid>
+
+        <Button Text="Appeler | اتصال"
+                BackgroundColor="#16A34A"
+                TextColor="White"
+                FontAttributes="Bold"
+                FontSize="16"
+                HeightRequest="54"
+                CornerRadius="27"
+                Clicked="OnCallClicked" />
+    </VerticalStackLayout>
+</ContentPage>

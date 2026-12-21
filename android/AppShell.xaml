@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:EngineerBurgerSms.Views"
+       x:Class="EngineerBurgerSms.AppShell"
+       Shell.NavBarIsVisible="False"
+       Shell.TabBarBackgroundColor="#FFFFFF"
+       Shell.TabBarTitleColor="#8C5E00"
+       Shell.TabBarUnselectedColor="#8C8275">
+
+    <TabBar>
+        <ShellContent x:Name="CallsTab"
+                      Title="Appels"
+                      Icon="ic_tab_calls"
+                      ContentTemplate="{DataTemplate views:CallsPage}" />
+
+        <ShellContent x:Name="StatsTab"
+                      Title="Statistiques"
+                      Icon="ic_tab_stats"
+                      ContentTemplate="{DataTemplate views:StatsPage}" />
+
+        <ShellContent x:Name="SettingsTab"
+                      Title="Paramètres"
+                      Icon="ic_tab_settings"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+</Shell>

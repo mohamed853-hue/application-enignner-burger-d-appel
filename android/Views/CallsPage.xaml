@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.CallsPage"
+             BackgroundColor="#F9F6F0">
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,Auto,*">
+            <!-- En-tête Engineer Burger + Badge SIM active + Toggle FR/AR -->
+            <Grid Padding="14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Image Source="logo_engineer_burger.png" HeightRequest="44" WidthRequest="44" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <HorizontalStackLayout Spacing="6">
+                        <Label Text="Engineer Burger" FontAttributes="Bold" FontSize="15" TextColor="#1E1B18" />
+                        <Border BackgroundColor="#FFF6DC" Stroke="#F3D88B" StrokeThickness="1" StrokeShape="RoundRectangle 99" Padding="7,1">
+                            <Label x:Name="ActiveSimLabel" Text="SIM 1" FontSize="10" FontAttributes="Bold" TextColor="#8C5E00" />
+                        </Border>
+                    </HorizontalStackLayout>
+                    <Label x:Name="WelcomeLabel" Text="Bienvenue chez Engineer Burger" FontSize="11" TextColor="#8C5E00" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2"
+                        x:Name="LangButton"
+                        Text="AR"
+                        BackgroundColor="#FFFFFF"
+                        TextColor="#1E1B18"
+                        BorderColor="#E6DEC9"
+                        BorderWidth="1"
+                        FontSize="11"
+                        FontAttributes="Bold"
+                        CornerRadius="99"
+                        HeightRequest="34"
+                        Padding="12,0"
+                        Clicked="OnToggleLanguageClicked" />
+            </Grid>
+
+            <!-- Compteur du jour avec halo doré animé -->
+            <Border Grid.Row="1"
+                    x:Name="HeroGlowBorder"
+                    Margin="14,0,14,10"
+                    Stroke="#FFB800"
+                    StrokeThickness="2"
+                    StrokeShape="RoundRectangle 18"
+                    BackgroundColor="#FFFFFF"
+                    Padding="16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label x:Name="TodayTitleLabel" Text="Appels aujourd'hui | مكالمات اليوم" FontSize="12" FontAttributes="Bold" TextColor="#8C5E00" />
+                        <Label x:Name="TodayCountLabel" Text="0" FontSize="36" FontAttributes="Bold" TextColor="#1E1B18" />
+                    </VerticalStackLayout>
+                    <Image Grid.Column="1" Source="ic_burger_phone.png" HeightRequest="52" WidthRequest="52" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Recherche -->
+            <Border Grid.Row="2" Margin="14,0,14,10" Stroke="#E6DEC9" StrokeThickness="1" StrokeShape="RoundRectangle 12" BackgroundColor="#FFFFFF" Padding="10,2">
+                <Entry x:Name="SearchEntry"
+                       Placeholder="Rechercher un contact ou numéro"
+                       TextColor="#1E1B18"
+                       PlaceholderColor="#8C8275"
+                       TextChanged="OnSearchTextChanged" />
+            </Border>
+
+            <!-- Liste réelle SQLite (vide au démarrage) -->
+            <CollectionView Grid.Row="3"
+                            x:Name="CallsView"
+                            Margin="0,0,0,76"
+                            EmptyView="Aucun appel pour le moment | لا توجد مكالمات حالياً">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardBorder}" Margin="14,0,14,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnCustomerRowTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding PhoneNumber}" FlowDirection="LeftToRight" FontAttributes="Bold" FontSize="15" TextColor="#1E1B18" />
+                                    <Label Text="{Binding CustomerName}" FontSize="12" TextColor="#8C5E00" />
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding LastSimSlotLabel}" FontSize="10" FontAttributes="Bold" TextColor="#8C5E00" />
+                                        <Label Text="{Binding CallCount, StringFormat='{0} appels'}" FontSize="11" TextColor="#6A6156" />
+                                        <Label Text="{Binding SmsSentCount, StringFormat='{0} SMS'}" FontSize="11" TextColor="#6A6156" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <ImageButton Grid.Column="1"
+                                             Source="ic_burger_phone.png"
+                                             BackgroundColor="#FFF6DC"
+                                             Padding="4"
+                                             WidthRequest="46"
+                                             HeightRequest="46"
+                                             CornerRadius="14"
+                                             VerticalOptions="Center"
+                                             Clicked="OnQuickCallClicked" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- Bouton flottant officiel Burger-Phone ouvrant le clavier -->
+        <ImageButton Source="ic_burger_phone.png"
+                     WidthRequest="60"
+                     HeightRequest="60"
+                     CornerRadius="20"
+                     BackgroundColor="#FFB800"
+                     Padding="6"
+                     HorizontalOptions="End"
+                     VerticalOptions="End"
+                     Margin="0,0,18,18"
+                     Clicked="OnOpenDialpadClicked" />
+    </Grid>
+</ContentPage>

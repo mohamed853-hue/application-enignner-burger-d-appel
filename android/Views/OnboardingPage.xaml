@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.OnboardingPage"
+             BackgroundColor="#F9F6F0"
+             NavigationPage.HasNavigationBar="False">
+    <Grid Padding="28" RowDefinitions="*,Auto" VerticalOptions="Fill">
+        <VerticalStackLayout VerticalOptions="Center" Spacing="14">
+            <Image Source="logo_engineer_burger.png" HeightRequest="200" Aspect="AspectFit" HorizontalOptions="Center" />
+            <Label Text="Bienvenue chez Engineer Burger" FontSize="24" FontAttributes="Bold" TextColor="#1E1B18" HorizontalTextAlignment="Center" />
+            <Label Text="مرحباً بكم في المهندس برغر" FontSize="22" FontAttributes="Bold" TextColor="#8C5E00" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <Button Grid.Row="1"
+                Text="Accéder à l'application | الدخول إلى التطبيق"
+                Style="{StaticResource PrimaryButton}"
+                Margin="0,0,0,24"
+                Clicked="OnEnterAppClicked" />
+    </Grid>
+</ContentPage>

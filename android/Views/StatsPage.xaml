@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="EngineerBurgerSms.Views.StatsPage"
+             BackgroundColor="#F9F6F0">
+    <ScrollView>
+        <VerticalStackLayout Padding="14" Spacing="14">
+            <Label Text="Statistiques | الإحصائيات" FontSize="20" FontAttributes="Bold" TextColor="#1E1B18" />
+
+            <!-- KPIs réels -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="Appels" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalCallsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#1E1B18" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="SMS" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalSmsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#8C5E00" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout>
+                        <Label Text="Clients" FontSize="11" TextColor="#6A6156" />
+                        <Label x:Name="TotalClientsLabel" Text="0" FontSize="22" FontAttributes="Bold" TextColor="#16A34A" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Export PDF et CSV réels via FileProvider -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Text="Rapport PDF" Style="{StaticResource PrimaryButton}" Clicked="OnExportPdfClicked" />
+                <Button Grid.Column="1" Text="Sauvegarde CSV" BackgroundColor="#FFFFFF" TextColor="#1E1B18" BorderColor="#E6DEC9" BorderWidth="1" FontAttributes="Bold" CornerRadius="12" HeightRequest="48" Clicked="OnExportCsvClicked" />
+            </Grid>
+
+            <!-- Utilisation SIM 1 / SIM 2 -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Utilisation SIM 1 / SIM 2" FontAttributes="Bold" FontSize="14" />
+                    <Label x:Name="SimUsageLabel" Text="Aucun SMS envoyé pour le moment." FontSize="12" TextColor="#6A6156" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Heures de pointe -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Heures de pointe" FontAttributes="Bold" FontSize="14" />
+                    <VerticalStackLayout x:Name="PeakHoursContainer" Spacing="6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Top Clients -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Top Clients" FontAttributes="Bold" FontSize="14" />
+                    <VerticalStackLayout x:Name="TopClientsContainer" Spacing="6" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

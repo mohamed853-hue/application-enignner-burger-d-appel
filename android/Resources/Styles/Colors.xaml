@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Color x:Key="CreamBackground">#F9F6F0</Color>
+    <Color x:Key="CreamDeep">#F5EFE6</Color>
+    <Color x:Key="WarmDivider">#E6DEC9</Color>
+    <Color x:Key="SoftWhite">#FFFFFF</Color>
+    <Color x:Key="BrandYellow">#FFB800</Color>
+    <Color x:Key="BrandInk">#8C5E00</Color>
+    <Color x:Key="CharcoalInk">#1E1B18</Color>
+    <Color x:Key="MutedInk">#6A6156</Color>
+    <Color x:Key="DialGreen">#16A34A</Color>
+    <Color x:Key="DangerRed">#DC2626</Color>
+</ResourceDictionary>

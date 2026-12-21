@@ -119,7 +119,9 @@ test('Android call files disambiguate platform CallState and Button types', () =
   const callActivity = byPath.get('Platforms/Android/IncomingCallActivity.cs') ?? '';
 
   assert.ok(callService.includes('using CallState = Android.Telecom.CallState;'));
+  assert.ok(callService.includes('details?.GetHandle()?.SchemeSpecificPart'));
   assert.ok(callActivity.includes('using Button = Android.Widget.Button;'));
+  assert.ok(callActivity.includes('using View = Android.Views.View;'));
 });
 
 test('all MauiProgram registrations correspond to existing files and classes', () => {

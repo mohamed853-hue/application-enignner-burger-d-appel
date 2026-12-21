@@ -12,6 +12,7 @@ using EngineerBurgerSms.Services;
 using Button = Android.Widget.Button;
 using Color = Android.Graphics.Color;
 using Orientation = Android.Widget.Orientation;
+using View = Android.Views.View;
 
 namespace EngineerBurgerSms.Platforms.Android;
 

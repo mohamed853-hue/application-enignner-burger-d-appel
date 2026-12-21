@@ -50,7 +50,7 @@ public class InCallServiceImpl : InCallService
         call.RegisterCallback(_activeCallback);
 
         var details = call.GetDetails();
-        var number = details?.Handle?.SchemeSpecificPart ?? "Numéro inconnu";
+        var number = details?.GetHandle()?.SchemeSpecificPart ?? "Numéro inconnu";
         var state = call.State;
         var direction = state == CallState.Ringing ? "incoming" : "outgoing";
         var simLabel = ResolveSimLabel(details?.AccountHandle);

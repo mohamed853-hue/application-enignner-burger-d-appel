@@ -1379,77 +1379,92 @@ public partial class OnboardingPage : ContentPage
     private readonly IWidgetPinService _widgetPin;
     private readonly IPermissionSettingsService _permissionSettings;
     private readonly LocalizationService _localization;
+    private readonly DatabaseService _database;
+    private bool _isEnteringApp;
 
     public OnboardingPage(
         IDialerService dialer,
         IWidgetPinService widgetPin,
         IPermissionSettingsService permissionSettings,
-        LocalizationService localization)
+        LocalizationService localization,
+        DatabaseService database)
     {
         InitializeComponent();
         _dialer = dialer;
         _widgetPin = widgetPin;
         _permissionSettings = permissionSettings;
         _localization = localization;
+        _database = database;
     }
 
     private async void OnEnterAppClicked(object sender, EventArgs e)
     {
+        if (_isEnteringApp) return;
+        _isEnteringApp = true;
+
+        try
+        {
 #if ANDROID
-        // 1. Permissions runtime réelles (avec gardes de niveau d'API Android)
-        var activity = Platform.CurrentActivity;
-        if (activity is not null)
-        {
-            var perms = new List<string>
+            var activity = Platform.CurrentActivity;
+            if (activity is not null)
             {
-                Android.Manifest.Permission.ReadCallLog,
-                Android.Manifest.Permission.ReadPhoneState,
-                Android.Manifest.Permission.SendSms,
-                Android.Manifest.Permission.CallPhone
-            };
-            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.O)
-                perms.Add(Android.Manifest.Permission.AnswerPhoneCalls);
-            if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Tiramisu)
-                perms.Add(Android.Manifest.Permission.PostNotifications);
+                var perms = new List<string>
+                {
+                    Android.Manifest.Permission.ReadCallLog,
+                    Android.Manifest.Permission.ReadPhoneState,
+                    Android.Manifest.Permission.SendSms,
+                    Android.Manifest.Permission.CallPhone
+                };
+                if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.O)
+                    perms.Add(Android.Manifest.Permission.AnswerPhoneCalls);
+                if (Android.OS.Build.VERSION.SdkInt >= Android.OS.BuildVersionCodes.Tiramisu)
+                    perms.Add(Android.Manifest.Permission.PostNotifications);
 
-            AndroidX.Core.App.ActivityCompat.RequestPermissions(activity, perms.ToArray(), 1001);
-        }
-        await Task.Delay(750);
+                AndroidX.Core.App.ActivityCompat.RequestPermissions(activity, perms.ToArray(), 1001);
+            }
+            await Task.Delay(750);
 
-        // Si des autorisations restent refusées, propose l'ouverture directe des Paramètres système
-        var statuses = _permissionSettings.GetAllPermissionStatuses();
-        var missingRuntime = statuses.Any(s => s.Key != "defaultDialer" && !s.IsGranted);
-        if (missingRuntime)
-        {
-            var openSettings = await DisplayAlert(
-                "Engineer Burger",
-                "Certaines autorisations sont encore désactivées. Ouvrir les paramètres Android pour les activer ?",
-                "Paramètres",
-                "Plus tard");
-            if (openSettings)
-                _permissionSettings.OpenAppPermissionSettings();
-        }
+            var statuses = _permissionSettings.GetAllPermissionStatuses();
+            var missingRuntime = statuses.Any(s => s.Key != "defaultDialer" && !s.IsGranted);
+            if (missingRuntime)
+            {
+                var openSettings = await DisplayAlert(
+                    "Engineer Burger",
+                    "Certaines autorisations sont encore désactivées. Ouvrir les paramètres Android pour les activer ?",
+                    "Paramètres",
+                    "Plus tard");
+                if (openSettings)
+                    _permissionSettings.OpenAppPermissionSettings();
+            }
 
-        // 2. Fenêtre système Téléphone par défaut (avec l'icône Burger-Phone)
-        if (!_dialer.IsDefaultDialer())
-        {
-            _dialer.RequestDefaultDialerRole();
-            await Task.Delay(600);
-        }
+            if (!_dialer.IsDefaultDialer())
+            {
+                _dialer.RequestDefaultDialerRole();
+                await Task.Delay(600);
+            }
 
-        // 3. Proposition optionnelle d'épinglage du widget Horloge Engineer Burger
-        if (_widgetPin.IsPinSupported())
-        {
-            var pin = await DisplayAlert(
-                "Engineer Burger",
-                "Ajouter le widget Horloge Engineer Burger à votre écran d'accueil ?",
-                "Épingler",
-                "Plus tard");
-            if (pin) _widgetPin.RequestPinClockWidget();
-        }
+            if (_widgetPin.IsPinSupported())
+            {
+                var pin = await DisplayAlert(
+                    "Engineer Burger",
+                    "Ajouter le widget Horloge Engineer Burger à votre écran d'accueil ?",
+                    "Épingler",
+                    "Plus tard");
+                if (pin) _widgetPin.RequestPinClockWidget();
+            }
 #endif
-        Preferences.Default.Set("onboarding_done", true);
-        Application.Current!.MainPage = new AppShell(_localization);
+            await _database.InitializeAsync();
+            Application.Current!.MainPage = new AppShell(_localization);
+            Preferences.Default.Set("onboarding_done", true);
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "ouvrir l'application", ex);
+        }
+        finally
+        {
+            _isEnteringApp = false;
+        }
     }
 }
 `,
@@ -1542,13 +1557,20 @@ public partial class DialpadPage : ContentPage
         _db = db;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _sims = _simService.GetActiveSimCards().ToList();
-        SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
-        if (_sims.Count > 0 && SimPicker.SelectedIndex < 0)
-            SimPicker.SelectedIndex = 0;
+        try
+        {
+            _sims = _simService.GetActiveSimCards().ToList();
+            SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
+            if (_sims.Count > 0 && SimPicker.SelectedIndex < 0)
+                SimPicker.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les cartes SIM", ex);
+        }
     }
 
     private void OnDigitClicked(object sender, EventArgs e)
@@ -1572,14 +1594,21 @@ public partial class DialpadPage : ContentPage
     private async void OnCallClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_digits)) return;
-        var sim = (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
-            ? _sims[SimPicker.SelectedIndex]
-            : null;
-        var simLabel = sim?.SlotLabel ?? "SIM 1";
-        var subId = sim?.SubscriptionId ?? -1;
+        try
+        {
+            var sim = (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
+                ? _sims[SimPicker.SelectedIndex]
+                : null;
+            var simLabel = sim?.SlotLabel ?? "SIM 1";
+            var subId = sim?.SubscriptionId ?? -1;
 
-        await _db.LogCallAsync(_digits, "outgoing", simLabel, DateTime.Now);
-        _dialer.PlaceCall(_digits, subId);
+            await _db.LogCallAsync(_digits, "outgoing", simLabel, DateTime.Now);
+            _dialer.PlaceCall(_digits, subId);
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "passer l'appel", ex);
+        }
     }
 }
 `,
@@ -1719,7 +1748,8 @@ public partial class CallsPage : ContentPage
     private readonly ISimService _simService;
     private readonly LocalizationService _localization;
     private List<CustomerRecord> _allCustomers = new();
-    private CancellationTokenSource? _glowCts;
+    private IDispatcherTimer? _glowTimer;
+    private bool _glowIsBright;
 
     public CallsPage(
         DatabaseService db,
@@ -1737,14 +1767,22 @@ public partial class CallsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        ApplyLocalization();
-        await LoadDataAsync();
-        StartHeroGlowLoop();
+        try
+        {
+            ApplyLocalization();
+            await LoadDataAsync();
+            StartHeroGlowLoop();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les appels", ex);
+        }
     }
 
     protected override void OnDisappearing()
     {
-        _glowCts?.Cancel();
+        _glowTimer?.Stop();
+        _glowTimer = null;
         base.OnDisappearing();
     }
 
@@ -1769,7 +1807,7 @@ public partial class CallsPage : ContentPage
             ? _allCustomers
             : _allCustomers.Where(c =>
                 c.PhoneNumber.ToLowerInvariant().Contains(q) ||
-                c.CustomerName.ToLowerInvariant().Contains(q)).ToList();
+                (c.CustomerName ?? string.Empty).ToLowerInvariant().Contains(q)).ToList();
     }
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
@@ -1798,51 +1836,63 @@ public partial class CallsPage : ContentPage
             : "Rechercher un contact ou numéro";
     }
 
-    private void OnQuickCallClicked(object? sender, EventArgs e)
+    private async void OnQuickCallClicked(object? sender, EventArgs e)
     {
         if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
-            _dialer.PlaceCall(c.PhoneNumber, -1);
+        {
+            try
+            {
+                _dialer.PlaceCall(c.PhoneNumber, -1);
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "passer l'appel", ex);
+            }
+        }
     }
 
     private async void OnCustomerRowTapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
         {
-            var page = new CustomerEditPage(_db, c);
-            await Navigation.PushModalAsync(new NavigationPage(page));
+            try
+            {
+                var page = new CustomerEditPage(_db, c);
+                await Navigation.PushModalAsync(new NavigationPage(page));
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "ouvrir la fiche du client", ex);
+            }
         }
     }
 
     private async void OnOpenDialpadClicked(object? sender, EventArgs e)
     {
-        var page = new DialpadPage(_dialer, _simService, _db);
-        await Navigation.PushModalAsync(new NavigationPage(page));
+        try
+        {
+            var page = new DialpadPage(_dialer, _simService, _db);
+            await Navigation.PushModalAsync(new NavigationPage(page));
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "ouvrir le clavier", ex);
+        }
     }
 
     private void StartHeroGlowLoop()
     {
-        _glowCts?.Cancel();
-        _glowCts = new CancellationTokenSource();
-        var token = _glowCts.Token;
+        _glowTimer?.Stop();
+        _glowTimer = Dispatcher.CreateTimer();
+        _glowTimer.Interval = TimeSpan.FromMilliseconds(1400);
+        _glowTimer.Tick += OnGlowTimerTick;
+        _glowTimer.Start();
+    }
 
-        _ = Task.Run(async () =>
-        {
-            while (!token.IsCancellationRequested)
-            {
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    HeroGlowBorder.Stroke = Color.FromArgb("#FFE28A");
-                });
-                await Task.Delay(1400, token).ContinueWith(_ => { });
-                if (token.IsCancellationRequested) break;
-
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    HeroGlowBorder.Stroke = Color.FromArgb("#FFB800");
-                });
-                await Task.Delay(1400, token).ContinueWith(_ => { });
-            }
-        }, token);
+    private void OnGlowTimerTick(object? sender, EventArgs e)
+    {
+        _glowIsBright = !_glowIsBright;
+        HeroGlowBorder.Stroke = Color.FromArgb(_glowIsBright ? "#FFE28A" : "#FFB800");
     }
 }
 `,
@@ -1917,23 +1967,44 @@ public partial class CustomerEditPage : ContentPage
 
     private async void OnSaveClicked(object? sender, EventArgs e)
     {
-        _customer.CustomerName = (NameEntry.Text ?? string.Empty).Trim();
-        _customer.ExcludeFromSms = ExcludeSwitch.IsToggled;
-        await _db.UpdateCustomerAsync(_customer);
-        await Navigation.PopModalAsync();
+        try
+        {
+            _customer.CustomerName = (NameEntry.Text ?? string.Empty).Trim();
+            _customer.ExcludeFromSms = ExcludeSwitch.IsToggled;
+            await _db.UpdateCustomerAsync(_customer);
+            await Navigation.PopModalAsync();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "enregistrer le client", ex);
+        }
     }
 
     private async void OnDeleteClicked(object? sender, EventArgs e)
     {
-        var confirm = await DisplayAlert("Engineer Burger", "Supprimer ce contact et son historique d'appels ?", "Supprimer", "Annuler");
-        if (!confirm) return;
-        await _db.DeleteCustomerAsync(_customer.PhoneNumber);
-        await Navigation.PopModalAsync();
+        try
+        {
+            var confirm = await DisplayAlert("Engineer Burger", "Supprimer ce contact et son historique d'appels ?", "Supprimer", "Annuler");
+            if (!confirm) return;
+            await _db.DeleteCustomerAsync(_customer.PhoneNumber);
+            await Navigation.PopModalAsync();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "supprimer le client", ex);
+        }
     }
 
     private async void OnCancelClicked(object? sender, EventArgs e)
     {
-        await Navigation.PopModalAsync();
+        try
+        {
+            await Navigation.PopModalAsync();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "fermer la fiche du client", ex);
+        }
     }
 }
 `,
@@ -2034,6 +2105,8 @@ public partial class StatsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        try
+        {
         var customers = await _db.GetCustomersAsync();
         var events = await _db.GetCallEventsAsync();
         var smsLogs = await _db.GetSmsLogsAsync();
@@ -2093,10 +2166,17 @@ public partial class StatsPage : ContentPage
                 });
             }
         }
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les statistiques", ex);
+        }
     }
 
     private async void OnExportPdfClicked(object? sender, EventArgs e)
     {
+        try
+        {
         var customers = await _db.GetCustomersAsync();
         var events = await _db.GetCallEventsAsync();
         var logs = await _db.GetSmsLogsAsync();
@@ -2109,16 +2189,28 @@ public partial class StatsPage : ContentPage
             Title = "Rapport PDF — Engineer Burger",
             File = new ShareFile(path)
         });
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "exporter le rapport PDF", ex);
+        }
     }
 
     private async void OnExportCsvClicked(object? sender, EventArgs e)
     {
+        try
+        {
         var path = await _db.ExportCsvAsync();
         await Share.Default.RequestAsync(new ShareFileRequest
         {
             Title = "Sauvegarde CSV — Engineer Burger",
             File = new ShareFile(path)
         });
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "exporter la sauvegarde CSV", ex);
+        }
     }
 }
 `,
@@ -2453,6 +2545,8 @@ public partial class SettingsPage : ContentPage
 #if ANDROID
         MainActivity.Resumed += OnAndroidResumed;
 #endif
+        try
+        {
         RefreshPermissionsUi();
 
         _settings = await _db.GetSettingsAsync();
@@ -2465,6 +2559,11 @@ public partial class SettingsPage : ContentPage
         DelayEntry.Text = _settings.DelayHours.ToString();
         BatchEntry.Text = _settings.BatchLimit.ToString();
         CooldownDaysEntry.Text = _settings.CooldownDays.ToString();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les paramètres", ex);
+        }
     }
 
     protected override void OnDisappearing()
@@ -2477,21 +2576,45 @@ public partial class SettingsPage : ContentPage
 
     private void OnAndroidResumed(object? sender, EventArgs e)
     {
-        MainThread.BeginInvokeOnMainThread(RefreshPermissionsUi);
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                RefreshPermissionsUi();
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "actualiser les autorisations", ex);
+            }
+        });
     }
 
-    private void OnTogglePermissionsPanel(object? sender, TappedEventArgs e)
+    private async void OnTogglePermissionsPanel(object? sender, TappedEventArgs e)
     {
-        _permissionsOpen = !_permissionsOpen;
-        PermissionsListPanel.IsVisible = _permissionsOpen;
-        PermissionsChevronLabel.Text = _permissionsOpen ? "▲" : "▼";
-        if (_permissionsOpen)
-            RefreshPermissionsUi();
+        try
+        {
+            _permissionsOpen = !_permissionsOpen;
+            PermissionsListPanel.IsVisible = _permissionsOpen;
+            PermissionsChevronLabel.Text = _permissionsOpen ? "▲" : "▼";
+            if (_permissionsOpen)
+                RefreshPermissionsUi();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "afficher les autorisations", ex);
+        }
     }
 
-    private void OnOpenAllSettingsClicked(object? sender, EventArgs e)
+    private async void OnOpenAllSettingsClicked(object? sender, EventArgs e)
     {
-        _permissionSettings.OpenAppPermissionSettings();
+        try
+        {
+            _permissionSettings.OpenAppPermissionSettings();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "ouvrir les paramètres Android", ex);
+        }
     }
 
     private void RefreshPermissionsUi()
@@ -2591,7 +2714,17 @@ public partial class SettingsPage : ContentPage
                     VerticalOptions = LayoutOptions.Center
                 };
                 var key = item.Key;
-                btn.Clicked += (_, _) => _permissionSettings.OpenSettingsForPermission(key);
+                btn.Clicked += async (_, _) =>
+                {
+                    try
+                    {
+                        _permissionSettings.OpenSettingsForPermission(key);
+                    }
+                    catch (Exception ex)
+                    {
+                        await UiErrorHandler.ShowAsync(this, "ouvrir les paramètres d'autorisation", ex);
+                    }
+                };
                 statusView = btn;
             }
 
@@ -2604,6 +2737,8 @@ public partial class SettingsPage : ContentPage
 
     private async void OnSaveClicked(object sender, EventArgs e)
     {
+        try
+        {
         _settings.AutoSmsEnabled = AutoSmsSwitch.IsToggled;
         _settings.MessageTemplate = TemplateEditor.Text ?? string.Empty;
         _settings.AppendNameEnabled = AppendNameSwitch.IsToggled;
@@ -2617,6 +2752,11 @@ public partial class SettingsPage : ContentPage
         await _db.SaveSettingsAsync(_settings);
         _scheduler.SyncBackgroundWorker(_settings.AutoSmsEnabled);
         await DisplayAlert("Engineer Burger", "Paramètres enregistrés.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "enregistrer les paramètres", ex);
+        }
     }
 }
 `,
@@ -2630,12 +2770,12 @@ public partial class SettingsPage : ContentPage
 
 ## 1. Fichiers obligatoires (tous présents — 0 manquant)
 - \`EngineerBurgerSms.csproj\` (net10.0-android36.0, \`<MauiIcon>\` Burger-Phone, \`<MauiImage>\` mascotte + icône d'appel, aucune police manquante)
-- \`MauiProgram.cs\` (injection de tous les services et vues : Onboarding, Calls, Dialpad, CustomerEdit, Stats, Settings)
+- \`MauiProgram.cs\` (initialisation SQLite native et injection de tous les services et vues)
 - \`App.xaml\` / \`App.xaml.cs\`
 - \`AppShell.xaml\` / \`AppShell.xaml.cs\` (RTL/LTR + icônes vectorielles \`ic_tab_calls\`, \`ic_tab_stats\`, \`ic_tab_settings\`)
 - \`Resources/Styles/Colors.xaml\` & \`Resources/Styles/Styles.xaml\`
 - \`Models/Models.cs\` (\`AutoSmsEnabled = false\` strictement par défaut)
-- \`Services/Interfaces.cs\`, \`Services/DatabaseService.cs\`, \`Services/LocalizationService.cs\`
+- \`Services/Interfaces.cs\`, \`Services/DatabaseService.cs\`, \`Services/LocalizationService.cs\`, \`Services/UiErrorHandler.cs\`
 - \`Platforms/Android/MainApplication.cs\`, \`MainActivity.cs\`, \`AndroidManifest.xml\`
 - \`Platforms/Android/InCallServiceImpl.cs\`, \`IncomingCallActivity.cs\`, \`AndroidDialerService.cs\`
 - \`Platforms/Android/SimManagerService.cs\`, \`SmsService.cs\`, \`SmsFollowUpWorker.cs\`, \`CallReceiver.cs\`
@@ -2663,6 +2803,7 @@ public partial class SettingsPage : ContentPage
 - \`Microsoft.Maui.Controls\` \`10.0.130\`
 - \`sqlite-net-pcl\` \`1.9.172\`
 - \`SQLitePCLRaw.bundle_green\` \`2.1.10\`
+- \`SQLitePCL.Batteries_V2.Init()\` appelé avant toute connexion SQLite
 - \`Xamarin.AndroidX.Core.Core.Ktx\` \`1.19.1\`
 - \`Xamarin.AndroidX.Work.Runtime\` \`2.12.0\`
 

@@ -16,6 +16,7 @@ test('all required .NET MAUI Android project files are present with zero missing
     'Resources/Styles/Styles.xaml',
     'Models/Models.cs',
     'Services/Interfaces.cs',
+    'Services/UiErrorHandler.cs',
     'Services/DatabaseService.cs',
     'Services/LocalizationService.cs',
     'Platforms/Android/MainApplication.cs',
@@ -165,4 +166,18 @@ test('database initialization is awaited and serialized before exposing the conn
   assert.ok(
     db.indexOf('_db = db;') > db.indexOf('await db.CreateTableAsync<AppSettings>();'),
   );
+});
+
+test('SQLite provider is initialized before MAUI services are created', () => {
+  const mauiProgram = byPath.get('MauiProgram.cs') ?? '';
+  assert.ok(mauiProgram.indexOf('SQLitePCL.Batteries_V2.Init();') < mauiProgram.indexOf('MauiApp.CreateBuilder()'));
+});
+
+test('onboarding initializes SQLite before saving completion and the call animation has no fire-and-forget task', () => {
+  const onboarding = byPath.get('Views/OnboardingPage.xaml.cs') ?? '';
+  const callsPage = byPath.get('Views/CallsPage.xaml.cs') ?? '';
+
+  assert.ok(onboarding.indexOf('await _database.InitializeAsync();') < onboarding.indexOf('Preferences.Default.Set("onboarding_done", true);'));
+  assert.equal(callsPage.includes('_ = Task.Run('), false);
+  assert.ok(callsPage.includes('UiErrorHandler.ShowAsync(this, "charger les appels", ex)'));
 });

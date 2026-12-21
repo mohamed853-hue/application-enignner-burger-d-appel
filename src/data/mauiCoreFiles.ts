@@ -66,6 +66,8 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        SQLitePCL.Batteries_V2.Init();
+
         var builder = MauiApp.CreateBuilder();
         builder.UseMauiApp<App>();
 
@@ -419,6 +421,26 @@ public interface IPermissionSettingsService
     IReadOnlyList<PermissionItemStatus> GetAllPermissionStatuses();
     void OpenSettingsForPermission(string key);
     void OpenAppPermissionSettings();
+}
+`,
+  },
+  {
+    path: 'Services/UiErrorHandler.cs',
+    language: 'csharp',
+    category: 'Services',
+    description: 'Affiche les erreurs d’action à l’utilisateur et les conserve dans la sortie Debug.',
+    content: `namespace EngineerBurgerSms.Services;
+
+public static class UiErrorHandler
+{
+    public static Task ShowAsync(Page page, string action, Exception exception)
+    {
+        System.Diagnostics.Debug.WriteLine(exception);
+        return page.DisplayAlert(
+            "Engineer Burger",
+            $"Impossible de {action}.\\n{exception.Message}",
+            "OK");
+    }
 }
 `,
   },

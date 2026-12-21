@@ -19,13 +19,20 @@ public partial class DialpadPage : ContentPage
         _db = db;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _sims = _simService.GetActiveSimCards().ToList();
-        SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
-        if (_sims.Count > 0 && SimPicker.SelectedIndex < 0)
-            SimPicker.SelectedIndex = 0;
+        try
+        {
+            _sims = _simService.GetActiveSimCards().ToList();
+            SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
+            if (_sims.Count > 0 && SimPicker.SelectedIndex < 0)
+                SimPicker.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les cartes SIM", ex);
+        }
     }
 
     private void OnDigitClicked(object sender, EventArgs e)
@@ -49,13 +56,20 @@ public partial class DialpadPage : ContentPage
     private async void OnCallClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(_digits)) return;
-        var sim = (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
-            ? _sims[SimPicker.SelectedIndex]
-            : null;
-        var simLabel = sim?.SlotLabel ?? "SIM 1";
-        var subId = sim?.SubscriptionId ?? -1;
+        try
+        {
+            var sim = (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
+                ? _sims[SimPicker.SelectedIndex]
+                : null;
+            var simLabel = sim?.SlotLabel ?? "SIM 1";
+            var subId = sim?.SubscriptionId ?? -1;
 
-        await _db.LogCallAsync(_digits, "outgoing", simLabel, DateTime.Now);
-        _dialer.PlaceCall(_digits, subId);
+            await _db.LogCallAsync(_digits, "outgoing", simLabel, DateTime.Now);
+            _dialer.PlaceCall(_digits, subId);
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "passer l'appel", ex);
+        }
     }
 }

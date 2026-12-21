@@ -2,12 +2,12 @@
 
 ## 1. Fichiers obligatoires (tous présents — 0 manquant)
 - `EngineerBurgerSms.csproj` (net10.0-android36.0, `<MauiIcon>` Burger-Phone, `<MauiImage>` mascotte + icône d'appel, aucune police manquante)
-- `MauiProgram.cs` (injection de tous les services et vues : Onboarding, Calls, Dialpad, CustomerEdit, Stats, Settings)
+- `MauiProgram.cs` (initialisation SQLite native et injection de tous les services et vues)
 - `App.xaml` / `App.xaml.cs`
 - `AppShell.xaml` / `AppShell.xaml.cs` (RTL/LTR + icônes vectorielles `ic_tab_calls`, `ic_tab_stats`, `ic_tab_settings`)
 - `Resources/Styles/Colors.xaml` & `Resources/Styles/Styles.xaml`
 - `Models/Models.cs` (`AutoSmsEnabled = false` strictement par défaut)
-- `Services/Interfaces.cs`, `Services/DatabaseService.cs`, `Services/LocalizationService.cs`
+- `Services/Interfaces.cs`, `Services/DatabaseService.cs`, `Services/LocalizationService.cs`, `Services/UiErrorHandler.cs`
 - `Platforms/Android/MainApplication.cs`, `MainActivity.cs`, `AndroidManifest.xml`
 - `Platforms/Android/InCallServiceImpl.cs`, `IncomingCallActivity.cs`, `AndroidDialerService.cs`
 - `Platforms/Android/SimManagerService.cs`, `SmsService.cs`, `SmsFollowUpWorker.cs`, `CallReceiver.cs`
@@ -35,6 +35,7 @@
 - `Microsoft.Maui.Controls` `10.0.130`
 - `sqlite-net-pcl` `1.9.172`
 - `SQLitePCLRaw.bundle_green` `2.1.10`
+- `SQLitePCL.Batteries_V2.Init()` appelé avant toute connexion SQLite
 - `Xamarin.AndroidX.Core.Core.Ktx` `1.19.1`
 - `Xamarin.AndroidX.Work.Runtime` `2.12.0`
 

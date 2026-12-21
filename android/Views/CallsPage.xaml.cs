@@ -10,7 +10,8 @@ public partial class CallsPage : ContentPage
     private readonly ISimService _simService;
     private readonly LocalizationService _localization;
     private List<CustomerRecord> _allCustomers = new();
-    private CancellationTokenSource? _glowCts;
+    private IDispatcherTimer? _glowTimer;
+    private bool _glowIsBright;
 
     public CallsPage(
         DatabaseService db,
@@ -28,14 +29,22 @@ public partial class CallsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        ApplyLocalization();
-        await LoadDataAsync();
-        StartHeroGlowLoop();
+        try
+        {
+            ApplyLocalization();
+            await LoadDataAsync();
+            StartHeroGlowLoop();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les appels", ex);
+        }
     }
 
     protected override void OnDisappearing()
     {
-        _glowCts?.Cancel();
+        _glowTimer?.Stop();
+        _glowTimer = null;
         base.OnDisappearing();
     }
 
@@ -60,7 +69,7 @@ public partial class CallsPage : ContentPage
             ? _allCustomers
             : _allCustomers.Where(c =>
                 c.PhoneNumber.ToLowerInvariant().Contains(q) ||
-                c.CustomerName.ToLowerInvariant().Contains(q)).ToList();
+                (c.CustomerName ?? string.Empty).ToLowerInvariant().Contains(q)).ToList();
     }
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
@@ -89,50 +98,62 @@ public partial class CallsPage : ContentPage
             : "Rechercher un contact ou numéro";
     }
 
-    private void OnQuickCallClicked(object? sender, EventArgs e)
+    private async void OnQuickCallClicked(object? sender, EventArgs e)
     {
         if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
-            _dialer.PlaceCall(c.PhoneNumber, -1);
+        {
+            try
+            {
+                _dialer.PlaceCall(c.PhoneNumber, -1);
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "passer l'appel", ex);
+            }
+        }
     }
 
     private async void OnCustomerRowTapped(object? sender, TappedEventArgs e)
     {
         if (sender is BindableObject bo && bo.BindingContext is CustomerRecord c)
         {
-            var page = new CustomerEditPage(_db, c);
-            await Navigation.PushModalAsync(new NavigationPage(page));
+            try
+            {
+                var page = new CustomerEditPage(_db, c);
+                await Navigation.PushModalAsync(new NavigationPage(page));
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "ouvrir la fiche du client", ex);
+            }
         }
     }
 
     private async void OnOpenDialpadClicked(object? sender, EventArgs e)
     {
-        var page = new DialpadPage(_dialer, _simService, _db);
-        await Navigation.PushModalAsync(new NavigationPage(page));
+        try
+        {
+            var page = new DialpadPage(_dialer, _simService, _db);
+            await Navigation.PushModalAsync(new NavigationPage(page));
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "ouvrir le clavier", ex);
+        }
     }
 
     private void StartHeroGlowLoop()
     {
-        _glowCts?.Cancel();
-        _glowCts = new CancellationTokenSource();
-        var token = _glowCts.Token;
+        _glowTimer?.Stop();
+        _glowTimer = Dispatcher.CreateTimer();
+        _glowTimer.Interval = TimeSpan.FromMilliseconds(1400);
+        _glowTimer.Tick += OnGlowTimerTick;
+        _glowTimer.Start();
+    }
 
-        _ = Task.Run(async () =>
-        {
-            while (!token.IsCancellationRequested)
-            {
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    HeroGlowBorder.Stroke = Color.FromArgb("#FFE28A");
-                });
-                await Task.Delay(1400, token).ContinueWith(_ => { });
-                if (token.IsCancellationRequested) break;
-
-                await MainThread.InvokeOnMainThreadAsync(() =>
-                {
-                    HeroGlowBorder.Stroke = Color.FromArgb("#FFB800");
-                });
-                await Task.Delay(1400, token).ContinueWith(_ => { });
-            }
-        }, token);
+    private void OnGlowTimerTick(object? sender, EventArgs e)
+    {
+        _glowIsBright = !_glowIsBright;
+        HeroGlowBorder.Stroke = Color.FromArgb(_glowIsBright ? "#FFE28A" : "#FFB800");
     }
 }

@@ -33,18 +33,25 @@ public partial class SettingsPage : ContentPage
 #if ANDROID
         MainActivity.Resumed += OnAndroidResumed;
 #endif
-        RefreshPermissionsUi();
+        try
+        {
+            RefreshPermissionsUi();
 
-        _settings = await _db.GetSettingsAsync();
-        _sims = _simService.GetActiveSimCards().ToList();
-        SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
+            _settings = await _db.GetSettingsAsync();
+            _sims = _simService.GetActiveSimCards().ToList();
+            SimPicker.ItemsSource = _sims.Select(s => s.DisplayLabel).ToList();
 
-        AutoSmsSwitch.IsToggled = _settings.AutoSmsEnabled; // FALSE par défaut
-        TemplateEditor.Text = _settings.MessageTemplate;
-        AppendNameSwitch.IsToggled = _settings.AppendNameEnabled;
-        DelayEntry.Text = _settings.DelayHours.ToString();
-        BatchEntry.Text = _settings.BatchLimit.ToString();
-        CooldownDaysEntry.Text = _settings.CooldownDays.ToString();
+            AutoSmsSwitch.IsToggled = _settings.AutoSmsEnabled;
+            TemplateEditor.Text = _settings.MessageTemplate;
+            AppendNameSwitch.IsToggled = _settings.AppendNameEnabled;
+            DelayEntry.Text = _settings.DelayHours.ToString();
+            BatchEntry.Text = _settings.BatchLimit.ToString();
+            CooldownDaysEntry.Text = _settings.CooldownDays.ToString();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "charger les paramètres", ex);
+        }
     }
 
     protected override void OnDisappearing()
@@ -57,21 +64,45 @@ public partial class SettingsPage : ContentPage
 
     private void OnAndroidResumed(object? sender, EventArgs e)
     {
-        MainThread.BeginInvokeOnMainThread(RefreshPermissionsUi);
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            try
+            {
+                RefreshPermissionsUi();
+            }
+            catch (Exception ex)
+            {
+                await UiErrorHandler.ShowAsync(this, "actualiser les autorisations", ex);
+            }
+        });
     }
 
-    private void OnTogglePermissionsPanel(object? sender, TappedEventArgs e)
+    private async void OnTogglePermissionsPanel(object? sender, TappedEventArgs e)
     {
-        _permissionsOpen = !_permissionsOpen;
-        PermissionsListPanel.IsVisible = _permissionsOpen;
-        PermissionsChevronLabel.Text = _permissionsOpen ? "▲" : "▼";
-        if (_permissionsOpen)
-            RefreshPermissionsUi();
+        try
+        {
+            _permissionsOpen = !_permissionsOpen;
+            PermissionsListPanel.IsVisible = _permissionsOpen;
+            PermissionsChevronLabel.Text = _permissionsOpen ? "▲" : "▼";
+            if (_permissionsOpen)
+                RefreshPermissionsUi();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "afficher les autorisations", ex);
+        }
     }
 
-    private void OnOpenAllSettingsClicked(object? sender, EventArgs e)
+    private async void OnOpenAllSettingsClicked(object? sender, EventArgs e)
     {
-        _permissionSettings.OpenAppPermissionSettings();
+        try
+        {
+            _permissionSettings.OpenAppPermissionSettings();
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "ouvrir les paramètres Android", ex);
+        }
     }
 
     private void RefreshPermissionsUi()
@@ -171,7 +202,17 @@ public partial class SettingsPage : ContentPage
                     VerticalOptions = LayoutOptions.Center
                 };
                 var key = item.Key;
-                btn.Clicked += (_, _) => _permissionSettings.OpenSettingsForPermission(key);
+                btn.Clicked += async (_, _) =>
+                {
+                    try
+                    {
+                        _permissionSettings.OpenSettingsForPermission(key);
+                    }
+                    catch (Exception ex)
+                    {
+                        await UiErrorHandler.ShowAsync(this, "ouvrir les paramètres d'autorisation", ex);
+                    }
+                };
                 statusView = btn;
             }
 
@@ -184,18 +225,25 @@ public partial class SettingsPage : ContentPage
 
     private async void OnSaveClicked(object sender, EventArgs e)
     {
-        _settings.AutoSmsEnabled = AutoSmsSwitch.IsToggled;
-        _settings.MessageTemplate = TemplateEditor.Text ?? string.Empty;
-        _settings.AppendNameEnabled = AppendNameSwitch.IsToggled;
+        try
+        {
+            _settings.AutoSmsEnabled = AutoSmsSwitch.IsToggled;
+            _settings.MessageTemplate = TemplateEditor.Text ?? string.Empty;
+            _settings.AppendNameEnabled = AppendNameSwitch.IsToggled;
 
-        if (int.TryParse(DelayEntry.Text, out var d)) _settings.DelayHours = Math.Max(0, d);
-        if (int.TryParse(BatchEntry.Text, out var b)) _settings.BatchLimit = Math.Max(1, b);
-        if (int.TryParse(CooldownDaysEntry.Text, out var c)) _settings.CooldownDays = Math.Max(0, c);
-        if (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
-            _settings.SelectedSubscriptionId = _sims[SimPicker.SelectedIndex].SubscriptionId;
+            if (int.TryParse(DelayEntry.Text, out var d)) _settings.DelayHours = Math.Max(0, d);
+            if (int.TryParse(BatchEntry.Text, out var b)) _settings.BatchLimit = Math.Max(1, b);
+            if (int.TryParse(CooldownDaysEntry.Text, out var c)) _settings.CooldownDays = Math.Max(0, c);
+            if (SimPicker.SelectedIndex >= 0 && SimPicker.SelectedIndex < _sims.Count)
+                _settings.SelectedSubscriptionId = _sims[SimPicker.SelectedIndex].SubscriptionId;
 
-        await _db.SaveSettingsAsync(_settings);
-        _scheduler.SyncBackgroundWorker(_settings.AutoSmsEnabled);
-        await DisplayAlert("Engineer Burger", "Paramètres enregistrés.", "OK");
+            await _db.SaveSettingsAsync(_settings);
+            _scheduler.SyncBackgroundWorker(_settings.AutoSmsEnabled);
+            await DisplayAlert("Engineer Burger", "Paramètres enregistrés.", "OK");
+        }
+        catch (Exception ex)
+        {
+            await UiErrorHandler.ShowAsync(this, "enregistrer les paramètres", ex);
+        }
     }
 }

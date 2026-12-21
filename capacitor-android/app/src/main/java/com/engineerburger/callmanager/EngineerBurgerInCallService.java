@@ -94,7 +94,7 @@ public class EngineerBurgerInCallService extends InCallService {
         }
     }
 
-    static void setMuted(boolean muted) {
+    static void applyMute(boolean muted) {
         if (currentCall != null) {
             EngineerBurgerInCallService service = IncomingCallActivity.getInCallService();
             if (service != null) {

@@ -135,7 +135,7 @@ public class IncomingCallActivity extends Activity {
         Button muteButton = actionButton("Muet | كتم", 0xFFFFFFFF, 0xFF1E1B18);
         muteButton.setOnClickListener(view -> {
             muteButton.setSelected(!muteButton.isSelected());
-            EngineerBurgerInCallService.setMuted(muteButton.isSelected());
+            EngineerBurgerInCallService.applyMute(muteButton.isSelected());
         });
         root.addView(muteButton, fullWidthParams(dp(48), 0, 0, dp(10)));
 
